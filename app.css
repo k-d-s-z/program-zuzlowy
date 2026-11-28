@@ -82,7 +82,7 @@ h3 { font-size: 0.85rem; color: var(--text-muted); text-align: center; letter-sp
 .btn.primary {
   background: var(--btn-primary-bg);
   color: var(--btn-primary-fg);
-  border: 1.5px solid var(--btn-primary-bd); box-shadow: 0 0 16px rgba(249,115,22,0.35);
+  border: 1.5px solid var(--btn-primary-bd); box-shadow: 0 0 10px rgba(249,115,22,0.22);
 }
 .btn.primary:hover {
   background: var(--btn-primary-bg-hover);
@@ -106,6 +106,9 @@ h3 { font-size: 0.85rem; color: var(--text-muted); text-align: center; letter-sp
 .empty-state svg { width:26px; height:26px; fill:var(--ov-35); opacity:0.9; }
 .empty-state .btn { width:auto; margin:0; }
 .btnrow { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:6px 0; }
+.ti { width:20px; height:20px; fill:var(--warn); flex-shrink:0; }
+.catgrid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px; }
+.catgrid .btn { margin:0; gap:8px; }
 .btnrow .btn { margin:0; }
 
 /* Przycisk ikony w kwadratowej ramce */
@@ -126,6 +129,8 @@ h3 { font-size: 0.85rem; color: var(--text-muted); text-align: center; letter-sp
 .iconbtn svg { width: 20px; height: 20px; fill: currentColor; }
 .iconbtn.sm { width: 44px; height: 44px; border-radius: 12px; }
 .iconbtn.sm svg { width: 20px; height: 20px; }
+.iconbtn.xs { width: 36px; height: 36px; border-radius: 8px; }
+.iconbtn.xs svg { width: 18px; height: 18px; }
 
 /* Karty i kontenery */
 .card {
@@ -563,13 +568,15 @@ body {
 .tm-btns .btn { margin: 0; }
 
 /* Lista zawodników: jedna niska karta na zawodnika */
-.rl-row { display: flex; align-items: center; gap: 10px; padding: 8px 2px; border-bottom: 1px solid var(--border-color); }
+.rl-row { display: flex; align-items: center; gap: 10px; padding: 8px 2px; border-bottom: 1px solid var(--ov-06); }
 .rl-info { flex: 1; min-width: 0; }
 .rl-name { font-weight: 600; overflow-wrap: anywhere; }
 .rl-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 1px; }
 .rl-j { display: inline-block; font-size: 0.65rem; font-weight: 800; color: var(--warn); border: 1px solid var(--warn); border-radius: 4px; padding: 0 4px; margin-left: 4px; vertical-align: middle; }
-.rl-btns { display: flex; gap: 10px; flex: 0 0 auto; }
+.rl-btns { display: flex; gap: 8px; flex: 0 0 auto; }
 .rl-btns .btn { margin: 0; }
+.rl-btns .iconbtn { margin: 0; }
+.rl-cat { display: inline-block; font-size: 0.62rem; font-weight: 800; color: var(--text-muted); border: 1px solid var(--ov-20); border-radius: 4px; padding: 0 4px; margin-left: 4px; vertical-align: middle; letter-spacing: 0.5px; }
 
 /* Toast z wynikiem biegu — duży, na środku ekranu; tło łapie stuknięcie (jak OK) */
 .rtoast-wrap { position: fixed; inset: 0; z-index: 102; display: flex; align-items: center; justify-content: center; background: transparent; }

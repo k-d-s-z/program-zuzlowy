@@ -1052,9 +1052,11 @@ function renderRiderLib(){
     const gi=S.riders.indexOf(name);
     const club=teamOfRider(name);
     const isJr=!!(S.juniors||[]).includes(name);
-    const info="<div class='rl-info'><div class='rl-name'>"+escq(name)+(isJr?" <span class='rl-j' title='Junior'>J</span>":"")+"</div>"+(club?"<div class='rl-sub'>"+escq(club)+"</div>":"")+"</div>";
-    const del=series?"<button class='btn small danger' data-rr-name='"+escq(name)+"' aria-label='Usuń z listy'>X</button>":"";
-    return "<div class='rl-row'>"+info+"<div class='rl-btns'>"+(gi<0?"":"<button class='btn small secondary' data-edit-rider='"+gi+"'>Edytuj</button>")+del+"</div></div>";
+    const cats=!series?Object.keys(S.rosters||{}).filter(s=>(S.rosters[s]||[]).includes(name)):[];
+    const catHtml=cats.length?"<span class='rl-cat'>"+cats.join("</span><span class='rl-cat'>")+"</span>":"";
+    const info="<div class='rl-info'><div class='rl-name'>"+escq(name)+(isJr?" <span class='rl-j' title='Junior'>J</span>":"")+catHtml+"</div>"+(club?"<div class='rl-sub'>"+escq(club)+"</div>":"")+"</div>";
+    const del=series?"<button class='iconbtn xs danger' title='Usuń' aria-label='Usuń z listy' data-rr-name='"+escq(name)+"'>"+ICON_X+"</button>":"";
+    return "<div class='rl-row'>"+info+"<div class='rl-btns'>"+(gi<0?"":"<button class='iconbtn xs' title='Edytuj' aria-label='Edytuj zawodnika' data-edit-rider='"+gi+"'>"+ICON_EDIT+"</button>")+del+"</div></div>";
   }).join("");
   /* Nazwisko trafia do data-atrybutu (bezpieczny kontekst HTML) — nigdy do inline JS. */
   el.querySelectorAll("[data-edit-rider]").forEach(b=>b.onclick=()=>UI.editRider(+b.dataset.editRider));
@@ -1140,7 +1142,8 @@ function renderHome(){
     prog=c.launched?(last>0?("po wyścigu "+last+"/"+c.format):"przed startem"):"przypisywanie numerów";
   }
   b.innerHTML="<span>▶ Kontynuuj</span><small style='text-transform:none;font-weight:600;opacity:0.8'>"+escq(title)+" · "+escq(prog)+"</small>";
-  b.style.display="flex";nb.classList.remove("primary");
+  b.classList.add("primary");nb.classList.remove("primary");
+  b.style.display="flex";
 }
 /* Przewinięcie ekranu wyścigów do pierwszego otwartego biegu (albo do końca listy, gdy wszystkie zatwierdzone). */
 function scrollToCurrentHeat(){
