@@ -6,15 +6,15 @@ run(`globalThis.__attr={};document.documentElement.setAttribute=(k,v)=>{__attr[k
 run(`UI.applyTheme();renderSettings();`);
 assert.equal(J(`__attr['data-theme']===undefined`),true);
 assert.equal(els['themeAmber'].classList.contains('primary'),true);
-assert.equal(els['themeGreen'].classList.contains('primary'),false);
-// przełączenie na Deep Green: atrybut, zapis w meta, podświetlenie przycisku
-run(`UI.setTheme('green');`);
-assert.equal(J(`__attr['data-theme']`),'green');
-assert.equal(J(`S.settings.theme`),'green');
-assert.equal(J(`JSON.parse(store.get(DB.metaKey)).settings.theme`),'green');
-assert.equal(els['themeGreen'].classList.contains('primary'),true);
+assert.equal(els['themeLight'].classList.contains('primary'),false);
+// przełączenie na Jasny: atrybut, zapis w meta, podświetlenie przycisku
+run(`UI.setTheme('light');`);
+assert.equal(J(`__attr['data-theme']`),'light');
+assert.equal(J(`S.settings.theme`),'light');
+assert.equal(J(`JSON.parse(store.get(DB.metaKey)).settings.theme`),'light');
+assert.equal(els['themeLight'].classList.contains('primary'),true);
 // po „ponownym starcie” motyw wraca z zapisu
-assert.equal(J(`DB.loadAll().settings.theme`),'green');
+assert.equal(J(`DB.loadAll().settings.theme`),'light');
 // nieznana wartość → Amber
 run(`UI.setTheme('cokolwiek');`);
 assert.equal(J(`S.settings.theme`),'amber');
