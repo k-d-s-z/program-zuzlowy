@@ -37,7 +37,7 @@ run(`renderTeamDetail()`);
 const th=els['teamRiderList'].innerHTML;
 const order=[...th.matchAll(/data-tr-rm='([^']+)'/g)].map(m=>m[1]);
 assert.deepEqual(order,['Jan Abe','Ola Cez','Adam Zet']);   // wg nazwiska: Abe, Cez, Zet
-assert(th.includes('rl-j')&&th.includes('rl-s')&&th.includes('data-tr-edit')&&th.includes('Zawodnik zastępowany'));
+assert(th.includes('rl-j')&&!th.includes('rl-s')&&th.includes('data-tr-edit')&&th.includes('Zawodnik zastępowany'));
 run(`UI.editRider(0);$('nr').value='Adam Zet';$('catJ').onclick();$('ok').onclick()`);
 assert.deepEqual(J('S.juniors.sort()'),['Adam Zet','Ola Cez']);
 run(`UI.confirm=(m,f)=>f();UI.removeTeamRider('Adam Zet')`);
