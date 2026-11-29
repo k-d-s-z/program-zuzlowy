@@ -3856,8 +3856,7 @@ function renderQdSetup(){
   const opt=(on,txt,act)=>"<button class='btn small "+(on?"primary":"secondary")+"' data-onclick='"+act+"'>"+txt+"</button>";
   const nat=w.kind!=="league",inKind=t=>teamIsNat(t)===nat;
   let html="<div class='lg-setbar'><span>DRUŻYNY</span>"+
-    opt(nat,"NARODOWE","UI.qdSetKind(\"national\")")+opt(!nat,"LIGOWE","UI.qdSetKind(\"league\")")+"</div>"+
-    "<div class='lg-hints' style='margin:0 4px 12px'><div>Cztery drużyny, każda w stałym kolorze kasku. Kolor określa numer zawodnika i bramkę w biegach 1–16. Zawody mają 20 biegów; biegi 17–20 obsadzają trenerzy.</div></div>";
+    opt(nat,"NARODOWE","UI.qdSetKind(\"national\")")+opt(!nat,"LIGOWE","UI.qdSetKind(\"league\")")+"</div>";
   if(!S.teams.some(inKind)){
     html+=emptyState("Brak utworzonych drużyn "+(nat?"narodowych":"ligowych")+". Zanim rozpoczniesz zawody, utwórz drużyny wraz z zawodnikami w sekcji","<button class='btn secondary' data-onclick='UI.goPeople()'>Zawodnicy i drużyny</button>");
     $("qdSetupBody").innerHTML=html;return;
