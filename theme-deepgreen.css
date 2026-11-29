@@ -1,0 +1,47 @@
+/* Motyw „Deep Green and Gold” — włączany w Ustawieniach (html[data-theme="green"]).
+   Motyw Amber to domyślny wygląd z app.css i nie wymaga żadnych reguł tutaj. */
+html[data-theme="green"] {
+  --bg-main: #04110c;
+  --bg-card: #0b1d15;
+  --bg-card-hover: #12291f;
+  --text-main: #f3f0e4;
+  --text-muted: #9db3a4;
+  --sticky-bg: #0c1f17;
+  --warn: #e8a33d;
+  --accent: #d4af37;               /* złoto: numery, miejsca, sumy punktów, tytuły */
+  /* Przyciski główne: zielony (obrys), bo kolory kasków (żółty/czerwony/niebieski/biały) są zarezerwowane dla zawodników. */
+  --btn-primary-bg: rgba(52,211,153,0.16);
+  --btn-primary-bg-hover: rgba(52,211,153,0.34);
+  --btn-primary-fg: #7ee8b8;
+  --btn-primary-bd: #34d399;
+  /* Wariant ze złotymi przyciskami — odkomentuj cztery linie:
+  --btn-primary-bg: rgba(212,175,55,0.16); --btn-primary-bg-hover: rgba(212,175,55,0.34);
+  --btn-primary-fg: #e6c458; --btn-primary-bd: #d4af37; */
+  --bar-bg: rgba(4,17,12,0.86);
+}
+html[data-theme="green"] .btn.primary { box-shadow: 0 0 10px rgba(52,211,153,0.22); }
+html[data-theme="green"] table.pts tr:nth-child(even) td.col-no,html[data-theme="green"] table.pts tr:nth-child(even) td.col-nm { background: #0d2018; }
+html[data-theme="green"] table.pts td.plc.top1 { background: rgba(212,175,55,0.22); }
+html[data-theme="green"] table.pts td.plc.top2 { background: rgba(212,175,55,0.14); }
+html[data-theme="green"] table.pts td.plc.top3 { background: rgba(212,175,55,0.07); }
+html[data-theme="green"] .switch.on { background: #166534; border-color: var(--accent); }
+html[data-theme="green"] .toast { background: rgba(7,22,16,0.97); border-color: rgba(212,175,55,0.5); }
+html[data-theme="green"] body {
+  background:
+    linear-gradient(rgba(212,175,55,0.04) 1px, transparent 1px) 0 0 / 36px 36px,
+    linear-gradient(90deg, rgba(212,175,55,0.04) 1px, transparent 1px) 0 0 / 36px 36px,
+    radial-gradient(600px 460px at 12% 0%, rgba(16,120,80,0.30), transparent 70%),
+    radial-gradient(560px 480px at 100% 30%, rgba(6,78,59,0.26), transparent 70%),
+    radial-gradient(520px 420px at 25% 100%, rgba(212,175,55,0.10), transparent 70%),
+    #03100b;
+  background-attachment: fixed;
+}
+html[data-theme="green"] .card {
+  background: linear-gradient(145deg, rgba(18,58,42,0.55), rgba(3,12,9,0.84));
+  border: 1px solid rgba(212,175,55,0.20);
+  box-shadow: 0 12px 34px rgba(0,0,0,0.6), inset 0 1px 0 rgba(212,175,55,0.22), inset 0 0 24px rgba(16,120,80,0.07);
+}
+html[data-theme="green"] .lg-teamcard,html[data-theme="green"] .heat {
+  background: linear-gradient(145deg, rgba(18,58,42,0.50), rgba(3,12,9,0.80));
+  border-color: rgba(212,175,55,0.20);
+}
