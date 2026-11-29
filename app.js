@@ -56,7 +56,8 @@ function fixMojiDeep(v){
 const DB={
   metaKey:LS+".meta",
   compKey:id=>LS+".c."+id,
-  get(k){try{return fixMojiDeep(JSON.parse(store.get(k)));}catch(e){return null;}},
+  /* noFix=true — pomija naprawę kodowania (dane już naprawione; flaga settings.mojiFixed). */
+  get(k,noFix){try{const v=JSON.parse(store.get(k));return noFix?v:fixMojiDeep(v);}catch(e){return null;}},
   set(k,v){return store.set(k,JSON.stringify(v));},
   /* Migracja ze starego, jednego klucza zuzel.v1 */
   migrateOld(){
@@ -70,11 +71,14 @@ const DB={
   },
   loadAll(){
     this.migrateOld();
-    const meta=this.get(this.metaKey)||{};
+    const rawMeta=this.get(this.metaKey,true)||{};
+    /* Naprawa kodowania jest jednorazowa: po niej zapisujemy settings.mojiFixed i kolejne starty ją pomijają. */
+    const noFix=!!(rawMeta.settings&&rawMeta.settings.mojiFixed===true);
+    const meta=noFix?rawMeta:(this.get(this.metaKey)||{});
     const comps={};
     store.keys().forEach(k=>{
       if(k&&k.indexOf(LS+".c.")===0){
-        const c=this.get(k);
+        const c=this.get(k,noFix);
         if(c&&c.id)comps[c.id]=c;
       }
     });
@@ -88,6 +92,7 @@ const DB={
 };
 let S=DB.loadAll();
 if(S.rosters&&S.rosters.INNE)delete S.rosters.INNE;
+if(S.settings.mojiFixed!==true){S.settings.mojiFixed=true;persistAll();}
 function persist(){
   /* Atomowość na miarę localStorage: przed zapisem pamiętamy poprzednie wartości kluczy; jeśeli którykolwiek zapis rzuci, przywracamy STARY stan w storage — dzięki temu RAM i dysk nie rozjeżdżają się po połączonym zapisie. */
   const meta={riders:S.riders,current:S.current,settings:S.settings,teams:S.teams,juniors:S.juniors,rosters:S.rosters};
@@ -95,7 +100,7 @@ function persist(){
   const cKey=c?DB.compKey(c.id):null;
   const oldMeta=store.get(DB.metaKey);
   const oldComp=cKey?store.get(cKey):null;
-  const oldCompExisted=cKey?store.get(cKey)!==null:false;
+  const oldCompExisted=oldComp!==null;
   try{
     DB.set(DB.metaKey,meta);
     if(c)DB.set(cKey,c);
@@ -118,15 +123,32 @@ function persistAll(){
 }
 /* Transakcyjna mutacja: snapshot → operacja → zapis; przy błędzie operacji
    LUB nieudanym zapisie następuje rollback stanu i widoczny komunikat. */
-function mutate(fn){
-  const snap=JSON.stringify(S);
+/* Domyślnie snapshot obejmuje tylko dane wspólne (bez historii zawodów) i BIEŻĄCE zawody — koszt nie rośnie
+   z liczbą zapisanych zawodów. Operacje, które dotykają innych zawodów (usunięcie, przywrócenie, utworzenie),
+   przekazują all=true i dostają pełny snapshot. */
+let _viewDirty=false; /* mutate zmienił dane — closeModal ma odświeżyć widoczny ekran */
+function mutate(fn,all){
+  let restore;
+  if(all){
+    const snap=JSON.stringify(S);
+    restore=()=>{S=JSON.parse(snap);};
+  }else{
+    const cid=S.current,c0=cid&&S.comps[cid];
+    const comps=S.comps,metaSnap=JSON.stringify(Object.assign({},S,{comps:null}));
+    const cSnap=c0?JSON.stringify(c0):null;
+    restore=()=>{
+      S=JSON.parse(metaSnap);S.comps=comps;
+      if(cSnap!==null)comps[cid]=JSON.parse(cSnap);
+    };
+  }
   try{fn();}
-  catch(err){try{S=JSON.parse(snap);}catch(e2){}UI.toast("❌ Błąd operacji — zmiany cofnięte.");return false;}
+  catch(err){try{restore();}catch(e2){}UI.toast("❌ Błąd operacji — zmiany cofnięte.");return false;}
   if(!persist()){
-    try{S=JSON.parse(snap);}catch(e2){}
+    try{restore();}catch(e2){}
     UI.toast("❌ Zapis nieudany — zmiany cofnięte.");
     return false;
   }
+  _viewDirty=true;
   return true;
 }
 /* Batchowanie renderów przez requestAnimationFrame (mniej DOM thrashingu). */
@@ -199,12 +221,13 @@ function heatResults(h){
 }
 function fmtRes(rr){return rr?((rr.mark!==null&&rr.mark!==undefined)?escq(rr.mark):rr.pts+" pkt"):"";}
 
-function standings(c,upto){
+function standings(c,upto,hr){
+  hr=hr||heatResults;
   const st={};
   for(let n=1;n<=18;n++)if(c.mapping[n])st[n]={num:n,pts:0,c3:0,c2:0,c1:0,c0:0,x:0};
   compHeats(c).forEach(h=>{
     if(!h.confirmed || h.extra || (upto && h.n>upto)) return;
-    const r=heatResults(h);
+    const r=hr(h);
     for(const[k,v]of Object.entries(r)){
       if(!st[k])continue;
       st[k].pts+=v.pts;
@@ -232,11 +255,11 @@ function heatFinishOrder(h){
   return res;
 }
 
-function bracketOrder(c){
+function bracketOrder(c,ctx){
   if(c.format!==22&&c.format!==23)return null;
   const heats=compHeats(c);
   const byN=n=>heats.find(x=>x.n===n);
-  const arr20=Object.values(standings(c,20)).sort(cmpStats).map(r=>r.num);
+  const arr20=Object.values(standings(c,20,ctx&&ctx.hr)).sort(cmpStats).map(r=>r.num);
   const rank=n=>arr20.indexOf(n);
   const result={};let changed=false;
 
@@ -303,9 +326,9 @@ function splitGroupsH2H(c,groups){
   });
   return out;
 }
-function placeGroups(c){
-  const bracket=bracketOrder(c);
-  const arr=Object.values(standings(c)).sort(cmpStats);
+function placeGroups(c,ctx){
+  const bracket=bracketOrder(c,ctx);
+  const arr=Object.values(ctx&&ctx.st?ctx.st:standings(c,undefined,ctx&&ctx.hr)).sort(cmpStats);
   if(!bracket){
     const out=[];let curG=null;
     arr.forEach((r,i)=>{
@@ -438,7 +461,7 @@ const UI={
     UI._modalLock=false;
     $("overlay").classList.remove("on");
     const wrap=document.querySelector(".wrap");
-    if(wrap&&"inert" in wrap){wrap.inert=false;wrap.removeAttribute("aria-hidden");}if($("races").classList.contains("on"))renderRaces();if($("lineup").classList.contains("on"))renderLineup();
+    if(wrap&&"inert" in wrap){wrap.inert=false;wrap.removeAttribute("aria-hidden");}if(_viewDirty){_viewDirty=false;if($("races").classList.contains("on"))renderRaces();if($("lineup").classList.contains("on"))renderLineup();}
     const pf=UI._prevFocus;UI._prevFocus=null;
     if(pf&&document.contains(pf)&&pf.focus){try{pf.focus({preventScroll:true});}catch(e){}}
   },
@@ -621,9 +644,7 @@ const UI={
       if(name==="")delete c.mapping[num];else c.mapping[num]=name;
       Object.keys(c.mapping).forEach(k=>{if(k!=num&&c.mapping[k]===name&&name!=="")delete c.mapping[k];});
     }))return;
-    UI.closeModal();
-    if($("lineup").classList.contains("on"))renderLineup();
-    scheduleRenders();
+    UI.closeModal(); /* odświeża renderLineup/renderRaces, bo mutate oznaczył widok jako zmieniony */
   },
 
   /* Custom picker zamiast natywnego <select> — pełnowymiarowe, dotykowe przyciski. */
@@ -664,7 +685,7 @@ const UI={
     const c=cur();if(!c)return;
     const reopen=()=>{if(fromModal===true)UI.tieRules();};
     const apply=()=>{
-      if(mutate(()=>{c.h2h=!c.h2h;c.overrides={};})){renderLineup();renderPoints();scheduleRenders();}
+      if(mutate(()=>{c.h2h=!c.h2h;c.overrides={};})){_viewDirty=false;renderLineup();renderPoints();}
     };
     if(c.overrides&&Object.keys(c.overrides).length){
       UI.confirm("Zmiana zasady usunie ręczne rozstrzygnięcia remisów w tych zawodach. Zmienić?",()=>{apply();reopen();},reopen);
@@ -1077,7 +1098,7 @@ function renderRiderLib(){
 }
 
 function renderSaved(){
-  const el=$("savedList");const ids=Object.keys(S.comps||{});
+  const el=$("savedList");const ids=Object.keys(S.comps||{});const lsKeys=new Set(store.keys());
   if(!ids.length){el.innerHTML=emptyState("Brak zapisanych zawodów. Nowe zawody zaczniesz z ekranu głównego.",null,"next");return;}  el.innerHTML=ids.map(id=>{
     const c=S.comps[id];
     const title=c.league?((c.home&&c.home.name)+" – "+(c.away&&c.away.name)):(c.name||(c.quad?"Czwórmecz":(c.pairs?"Zawody par":("Zawody "+c.format+"-biegowe"))));
@@ -1089,7 +1110,7 @@ function renderSaved(){
       "</div>"+
       "<div class='saved-actions'>"+
         "<button class='btn small primary' data-open=\""+escq(id)+"\">Otwórz</button>"+
-        (store.get(LS+".prestart."+id)!=null?"<button class='btn small secondary' data-prestart=\""+escq(id)+"\">Sprzed startu</button>":"")+
+        (lsKeys.has(LS+".prestart."+id)?"<button class='btn small secondary' data-prestart=\""+escq(id)+"\">Sprzed startu</button>":"")+
         "<button class='btn small secondary' data-rename=\""+escq(id)+"\">Zmień nazwę</button>"+
         "<button class='btn small danger' data-del=\""+escq(id)+"\">Usuń</button>"+
       "</div>"+
@@ -1105,7 +1126,7 @@ UI.restorePrestart=function(id){
   if(!snap||!snap.comp||snap.comp.id!==id){UI.toast("Brak zapisanego stanu sprzed startu.");return;}
   const when=new Date(snap.savedAt).toLocaleString("pl-PL");
   UI.confirm("Przywrócić stan zawodów sprzed startu ("+escq(when)+")?<br><small class='muted' >Wszystkie wyniki wpisane po starcie zostaną utracone.</small>",()=>{
-    if(!mutate(()=>{S.comps[id]=snap.comp;}))return;
+    if(!mutate(()=>{S.comps[id]=snap.comp;},true))return;
     try{DB.set(DB.compKey(id),snap.comp);}catch(e){}
     store.remove(LS+".prestart."+id);
     renderSaved();UI.toast("Przywrócono stan sprzed startu.");
@@ -1122,7 +1143,7 @@ UI.delComp=function(id){
     if(!mutate(()=>{
       delete S.comps[id];DB.removeComp(id);if(S.current===id)S.current=null;
       if(S.settings.lastComp===id)delete S.settings.lastComp;
-    }))return;
+    },true))return;
     renderSaved();});
 };
 
@@ -1216,8 +1237,11 @@ function renderPoints(){
   if(sb)sb.classList.toggle("active",!!S.settings.sortByPlace);
   UI.syncH2H();
   heats.forEach(normalizeOrder);
-  const st=standings(c);
-  const groups=placeGroups(c);
+  /* Wyniki biegów liczone raz na render (pamięć podręczna) — wcześniej osobno dla każdej komórki tabeli. */
+  const hrMemo=new Map();
+  const hr=h=>{let r=hrMemo.get(h);if(!r){r=heatResults(h);hrMemo.set(h,r);}return r;};
+  const st=standings(c,undefined,hr);
+  const groups=placeGroups(c,{hr,st});
   const tieSet=new Set();groups.forEach(g=>{if(g.nums.length>1)g.nums.forEach(n=>tieSet.add(n));});
   /* Kolejność wierszy: numery startowe albo realna kolejność w klasyfikacji. */
   let order=[...Array(18)].map((_,i)=>i+1).filter(n=>c.mapping[n]);
@@ -1245,7 +1269,7 @@ function renderPoints(){
       if(gi>=0){
         const gate=h.entries[gi].gate;const cls="m"+(GATES.includes(gate)?gate:"A");
         if(h.confirmed){
-          const r=heatResults(h)[n];
+          const r=hr(h)[n];
           const txt=r?((r.mark!==null&&r.mark!==undefined)?r.mark:r.pts):"";
           cell="<span class='cell "+cls+"'>"+escq(txt)+"</span>";
         }else{
@@ -3282,7 +3306,7 @@ UI.pmLaunch=function(){
   UI.openModal("<h3>Nazwa zawodów</h3><input class='mb12' type='text' id='pmName' placeholder='np. Speedway of Nations w Toruniu' ><button class='btn primary' id='pmNameOk'>Zapisz i rozpocznij</button><button class='btn' id='pmNameSkip'>Domyślna nazwa</button>");
   const fin=v=>{
     const c=pmNewComp(w,cleanText(v,80)||("Pary — "+w.n+" drużyn"));
-    if(!mutate(()=>{S.comps[c.id]=c;S.current=c.id;S.settings.lastComp=c.id;}))return;
+    if(!mutate(()=>{S.comps[c.id]=c;S.current=c.id;S.settings.lastComp=c.id;},true))return;
     prestartSnapshot(c);
     PmW=null;UI.closeModal();UI.screen("pairs");
   };
@@ -3953,7 +3977,7 @@ UI.qdLaunch=function(){
   UI.openModal("<h3>Nazwa zawodów</h3><input class='mb12' type='text' id='qdName' placeholder='np. Speedway World Cup w Warszawie' ><button class='btn primary' id='qdNameOk'>Zapisz i rozpocznij</button><button class='btn' id='qdNameSkip'>Domyślna nazwa</button>");
   const fin=v=>{
     const c=qdNewComp(w,cleanText(v,80)||"Czwórmecz");
-    if(!mutate(()=>{S.comps[c.id]=c;S.current=c.id;S.settings.lastComp=c.id;}))return;
+    if(!mutate(()=>{S.comps[c.id]=c;S.current=c.id;S.settings.lastComp=c.id;},true))return;
     prestartSnapshot(c);
     QdW=null;UI.closeModal();UI.screen("quad");
   };
