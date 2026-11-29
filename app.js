@@ -866,6 +866,7 @@ const UI={
     if(new Set(riders).size!==riders.length){UI.toast("Zawodnik nie może jechać dwukrotnie.");return;}
 
     if(!mutate(()=>{normalizeOrder(h);h.confirmed=true;}))return;
+    vib();
     scheduleRenders();
     /* Automatyczne przejście do następnego (otwartego) biegu po zatwierdzeniu. */
     const heats=compHeats(c);
@@ -1045,6 +1046,7 @@ UI.syncH2H=function(){
   const c=cur();const on=!!(c&&c.h2h);
   const m=$("h2hSwitchM");if(m){m.classList.toggle("on",on);m.setAttribute("aria-checked",on?"true":"false");}
 };
+function vib(ms){try{if(navigator.vibrate)navigator.vibrate(ms||15);}catch(e){}}
 function emptyState(text,ctaHtml,iconKey){
   const ic=iconKey||"teams";
   return "<div class='empty-state'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='"+IC[ic]+"'/></svg><div>"+text+"</div>"+(ctaHtml||"")+"</div>";
@@ -1285,9 +1287,12 @@ function riderPicker(opts){
     html+="<p style='text-align:center;color:var(--text-muted)'>Brak zawodników do wyboru.</p>";
   }else{
     const letters=[];names.forEach(n=>{const l=rpLetter(n);if(!letters.includes(l))letters.push(l);});
+    const clubOf=n=>{let lg="",nat="";S.teams.forEach(t=>{if(t.riders.includes(n)){if(teamIsNat(t)){if(!nat)nat=t.name;}else if(!lg)lg=t.name;}});return lg||nat;};
     html+="<label for='riderSearch' class='sr-label'>Szukaj zawodnika</label><input type='text' id='riderSearch' placeholder='Szukaj zawodnika…' autocomplete='off' style='margin-bottom:10px'>";
     html+="<div class='rp-wrap'><div class='rp-list' id='rpList'>"+
-      names.map((n,i)=>"<button class='btn' style='text-transform:none' data-i='"+i+"' data-l='"+escq(rpLetter(n))+"' data-s='"+escq(rpNorm(n))+"'>"+escq(n)+"</button>").join("")+
+      names.map((n,i)=>{const cl=clubOf(n);return "<button class='btn rp-btn' style='text-transform:none' data-i='"+i+"' data-l='"+escq(rpLetter(n))+"' data-s='"+escq(rpNorm(n))+"'>"+
+        "<span class='rp-nm'>"+escq(n)+"</span>"+
+        (cl?"<span class='rp-sub'>"+escq(cl)+"</span>":"")+"</button>";}).join("")+
       "</div><div class='rp-index' id='rpIndex'>"+
       letters.map(l=>"<button type='button' data-letter='"+escq(l)+"'>"+escq(l)+"</button>").join("")+
       "</div></div>";
@@ -1783,10 +1788,15 @@ function renderTeams(){
   list.sort((x,y)=>x.t.name.localeCompare(y.t.name,"pl"));
   el.innerHTML=list.map(({t,i})=>{
     const n=t.riders.filter(r=>r!==LG_ZZ_NAME).length;
-    return "<div class='tm-row'><div class='tm-info'><div class='tm-name'>"+escq(t.name)+"</div><div class='tm-sub'>"+n+" "+plural(n)+"</div></div>"+
-      "<div class='tm-btns'><button class='btn small primary' data-open='"+i+"'>Zawodnicy</button><button class='btn small secondary' data-edit='"+i+"'>Edytuj</button></div></div>";
+    return "<div class='tm-row' role='button' tabindex='0' data-open='"+i+"'>"+
+      "<div class='tm-info'><div class='tm-name'>"+escq(t.name)+"</div><div class='tm-sub'>"+n+" "+plural(n)+"</div></div>"+
+      "<button class='iconbtn xs' title='Edytuj drużynę' aria-label='Edytuj drużynę' data-edit='"+i+"'>"+ICON_EDIT+"</button>"+
+      "<span class='tm-chev' aria-hidden='true'>&rsaquo;</span></div>";
   }).join("");
-  el.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>UI.openTeam(+b.dataset.open));
+  el.querySelectorAll("[data-open]").forEach(r=>{
+    r.onclick=e=>{if(e.target.closest("[data-edit]"))return;UI.openTeam(+r.dataset.open);};
+    r.onkeydown=e=>{if(e.key==="Enter")UI.openTeam(+r.dataset.open);};
+  });
   el.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>UI.editTeam(+b.dataset.edit));
 }
 function renderTeamDetail(){
@@ -1855,10 +1865,15 @@ function renderLgTeamPick(){
   if(!S.teams.some(t=>!teamIsNat(t))){el.innerHTML=emptyState("Brak utworzonych drużyn ligowych. Zanim rozpoczniesz zawody, utwórz drużyny wraz z zawodnikami w sekcji","<button class='btn secondary' data-onclick='UI.goPeople()'>Zawodnicy i drużyny</button>");return;}
   /* Drużyna wybrana jako gospodarz nie może być jednocześnie gościem. */
   const taken=(!isHome&&LgW.home)?LgW.home.teamIdx:-1;
-  el.innerHTML=S.teams.map((t,i)=>(i===taken||teamIsNat(t))?"":"<div style='display:flex;gap:6px;margin-bottom:6px'>"+
-    "<button class='btn' style='flex:1;text-transform:none' data-pick='"+i+"'>"+escq(t.name)+" <small style='opacity:0.7'>("+t.riders.length+")</small></button>"+
-    "<button class='btn small' style='align-self:center' data-tedit='"+i+"'>Edytuj</button></div>").join("");
-  if(!el.innerHTML)el.innerHTML="<p style='color:var(--text-muted);text-align:center;'>Do wyboru gości potrzebna jest druga drużyna. Dodaj ją w sekcji Zawodnicy i drużyny.</p>";
+  const hint=(!isHome&&LgW.home)?"<div class='lg-pick-hint'><span class='lg-pick-ok'>&#10003;</span> Gospodarze: <b>"+escq(LgW.home.name)+"</b></div>":"";
+  const rows=S.teams.map((t,i)=>(i===taken||teamIsNat(t))?"":"<div class='lgt-wrap'>"+
+    "<button type='button' class='lgt-row' data-pick='"+i+"'>"+
+    "<span class='nm'>"+escq(t.name)+"</span>"+
+    "<span class='cnt'>"+t.riders.length+"</span>"+
+    "<span class='lu-chev' aria-hidden='true'>&rsaquo;</span></button>"+
+    "<button class='iconbtn sm' title='Edytuj drużynę' aria-label='Edytuj drużynę' data-tedit='"+i+"'>"+ICON_EDIT+"</button></div>").join("");
+  el.innerHTML=hint+rows;
+  if(!rows)el.innerHTML=hint+"<p style='color:var(--text-muted);text-align:center;'>Do wyboru gości potrzebna jest druga drużyna. Dodaj ją w sekcji Zawodnicy i drużyny.</p>";
   el.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>UI.lgPickTeam(+b.dataset.pick));
   el.querySelectorAll("[data-tedit]").forEach(b=>b.onclick=()=>{LgFromLeague=true;S.uiTeam=+b.dataset.tedit;UI.screen("teamDetail");});
 }
@@ -2545,6 +2560,7 @@ UI.lgConfirmHeat=function(heatIdx){
     }
   }
   if(!mutate(()=>{h.score=lgComputeScore(h);h.confirmed=true;h.menuOpen=null;}))return;
+  vib();
   lgRender();
   rtLeague(m,cur(),heatIdx);
   /* Automatyczne przewinięcie do najbliższego otwartego wyścigu. */
@@ -2850,6 +2866,7 @@ function lgScorebarHtml(){
   const c=cur();
   const sc=lgCumulative(c.match,15);
   const tv=LgView==="teams";
+  const sbHs=c.match.heats,sbDone=sbHs.filter(h=>h.confirmed).length,sbTot=sbHs.length;
   return "<div class='lg-scorebar-inner'><div class='lg-sbrow' style='align-items:center'>"+
     fbtn("","Ekran główny","UI.leaveMatch()","home")+
     fbtn(tv?"active":"","Składy","UI.lgView(\"teams\")","teams")+
@@ -2858,7 +2875,8 @@ function lgScorebarHtml(){
     "<div class='fbar-lbl big'>"+(tv?"Składy":"Wyścigi")+"</div>"+
     fbtn("danger","Reset całych zawodów","UI.lgResetMatch()","reset")+"</div>"+
     "<div class='lg-scorerow'><div class='snm'><span class='wrap2'>"+escq(c.home.name).split(" ").map(w=>"<span>"+w+"</span>").join("")+"</span></div>"+
-    "<div class='ssc'>"+(Number(sc.home)||0)+":"+(Number(sc.away)||0)+"</div>"+
+    "<div class='ssc'><span>"+(Number(sc.home)||0)+":"+(Number(sc.away)||0)+"</span>"+
+    "<span class='ssc-prog'>Wyścig "+Math.min(sbDone+1,sbTot)+"/"+sbTot+"</span></div>"+
     "<div class='snm away'><span class='wrap2'>"+escq(c.away.name).split(" ").map(w=>"<span>"+w+"</span>").join("")+"</span></div></div></div>";
 }
 UI.lgSortToggle=function(){
@@ -3169,13 +3187,7 @@ function renderPmSetup(){
   let html="<div class='lg-setbar'><span>DRUŻYNY</span>"+
     opt(nat,"NARODOWE","UI.pmSetCfg(\"kind\",\"national\")")+
     opt(!nat,"LIGOWE","UI.pmSetCfg(\"kind\",\"league\")")+"</div>"+
-    "<div class='lg-setbar'><span>PUNKTACJA</span>"+
-    opt(w.scoring==="4320","4, 3, 2, 0","UI.pmSetCfg(\"scoring\",\"4320\")")+
-    opt(w.scoring==="3210","3, 2, 1, 0","UI.pmSetCfg(\"scoring\",\"3210\")")+"</div>"+
-    "<div class='lg-setbar'><span>BARAŻ I FINAŁ</span>"+
-    opt(w.finals,"TAK","UI.pmSetCfg(\"finals\",\"1\")")+
-    opt(!w.finals,"NIE","UI.pmSetCfg(\"finals\",\"0\")")+"</div>"+
-    "<div class='lg-hints' style='margin:0 4px 12px'><div>Po "+rr+" biegach: baraż drużyn z miejsc 2–3, potem finał (1. miejsce kontra zwycięzca barażu). Bez tej opcji wygrywa drużyna z największą sumą punktów.</div></div>";
+    "<p class='pm-seclab' style='margin-top:10px'>KOLEJNOŚĆ LOSOWANIA (A, B, C… — wyznacza tabelę biegów)</p>";
   if(!S.teams.some(inKind)){
     html+=emptyState("Brak utworzonych drużyn "+(nat?"narodowych":"ligowych")+". Zanim rozpoczniesz zawody, utwórz drużyny wraz z zawodnikami w sekcji","<button class='btn secondary' data-onclick='UI.goPeople()'>Zawodnicy i drużyny</button>");
     $("pmSetupBody").innerHTML=html;return;
@@ -3191,6 +3203,15 @@ function renderPmSetup(){
       pool.map(o=>"<option value='"+o.ti+"'"+(cu===o.ti?" selected":"")+">"+escq(o.t.name)+"</option>").join("")+"</select>"+
       (cu!==null?"<button class='btn small danger' title='Zdejmij drużynę z pozycji "+pmLetter(i)+"' data-onclick='UI.pmClearTeam("+i+")'>X</button>":"")+"</div>";
   }
+  html+="<div class='divider' style='margin:14px 4px 10px'></div>"+
+    "<p class='pm-seclab'>ZASADY PUNKTACJI</p>"+
+    "<div class='lg-setbar'><span>PUNKTACJA</span>"+
+    opt(w.scoring==="4320","4, 3, 2, 0","UI.pmSetCfg(\"scoring\",\"4320\")")+
+    opt(w.scoring==="3210","3, 2, 1, 0","UI.pmSetCfg(\"scoring\",\"3210\")")+"</div>"+
+    "<div class='lg-setbar'><span>BARAŻ I FINAŁ</span>"+
+    opt(w.finals,"TAK","UI.pmSetCfg(\"finals\",\"1\")")+
+    opt(!w.finals,"NIE","UI.pmSetCfg(\"finals\",\"0\")")+"</div>"+
+    "<div class='lg-hints' style='margin:0 4px 12px'><div>Po "+rr+" biegach: baraż drużyn z miejsc 2–3, potem finał (1. miejsce kontra zwycięzca barażu). Bez tej opcji wygrywa drużyna z największą sumą punktów.</div></div>";
   $("pmSetupBody").innerHTML=html;
 }
 UI.pmSetTeam=function(i,val){
@@ -3353,6 +3374,7 @@ UI.pmConfirmHeat=function(hi){
   if(fo!==hi&&fo>=0){UI.toast("Najpierw zatwierdź bieg "+pmLabel(c.pm.heats[fo])+".");return;}
   if(!pmReady(h)||h.slots.some(s=>s.t==null||s.ri==null)){UI.toast("Drużyny tego biegu nie są jeszcze ustalone.");return;}
   if(!mutate(()=>{h.score=pmCompute(c,h);h.confirmed=true;h.menuOpen=null;pmSyncFinals(c);}))return;
+  vib();
   pmRender();
   rtPairs(pmc(),hi);
   const ni=pmFirstOpen(pmc());
@@ -3666,7 +3688,7 @@ function pmScorebarHtml(c){
     (tv?fbtn(PmSort?"active":"","Sortuj drużyny wg miejsca","UI.pmSortToggle()","sort"):fbtn("","Przejdź do bieżącego wyścigu","UI.pmScrollNext()","next"))+
     "<div class='fbar-lbl big'>"+(tv?"Składy":"Wyścigi")+"</div>"+
     fbtn("danger","Reset całych zawodów","UI.pmResetAll()","reset")+"</div>"+
-    "<div class='pm-sblabel'>"+(fo>=0?"Bieg ":"Ostatni bieg ")+escq(pmLabel(h))+"</div>"+
+    "<div class='pm-sblabel'>"+(fo>=0?"Bieg ":"Ostatni bieg ")+escq(pmLabel(h))+" • "+hs.filter(x=>x.confirmed).length+"/"+hs.length+"</div>"+
     "<div class='lg-scorerow'><div class='snm'><span class='wrap2'>"+wrapName(h.a)+"</span></div>"+
     "<div class='ssc'>"+sc+"</div>"+
     "<div class='snm away'><span class='wrap2'>"+wrapName(h.b)+"</span></div></div></div>";
@@ -4066,6 +4088,7 @@ UI.qdConfirmHeat=function(hi){
   if(!qdPlayable(c,hi)){UI.toast("Najpierw ustal nominacje biegów 17–20.");return;}
   QdNomEdit=false;
   if(!mutate(()=>{h.score=qdCompute(h);h.confirmed=true;h.menuOpen=null;}))return;
+  vib();
   qdRender();
   rtQuad(qdc(),hi);
   const ni=qdFirstOpen(qdc());
@@ -4331,7 +4354,7 @@ function qdScorebarHtml(c){
     (tv?fbtn(QdSort?"active":"","Sortuj drużyny wg miejsca","UI.qdSortToggle()","sort"):fbtn("","Przejdź do bieżącego wyścigu","UI.qdScrollNext()","next"))+
     "<div class='fbar-lbl big'>"+(tv?"Składy":"Wyścigi")+"</div>"+
     fbtn("danger","Reset całych zawodów","UI.qdResetAll()","reset")+"</div>"+
-    "<div class='pm-sblabel'>"+(fo>=0?"Bieg ":"Ostatni bieg ")+escq(qdLabel(h))+"</div>"+
+    "<div class='pm-sblabel'>"+(fo>=0?"Bieg ":"Ostatni bieg ")+escq(qdLabel(h))+" • "+hs.filter(x=>x.confirmed).length+"/"+hs.length+"</div>"+
     "<div class='qd-sb'>"+chips+"</div></div>";
 }
 
