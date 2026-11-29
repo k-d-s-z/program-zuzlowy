@@ -626,13 +626,20 @@ const UI={
   },
 
   /* Custom picker zamiast natywnego <select> — pełnowymiarowe, dotykowe przyciski. */
+  setLineupSrc(k){
+    const c=cur();if(!c)return;
+    if(!mutate(()=>{c.src=k||null;}))return;
+    renderLineup();
+  },
   pickLineup(num){    const c=cur();if(!c)return;
     if(!S.riders.length){
       UI.openModal("<h3>Nr "+num+" — wybierz zawodnika</h3><p style='text-align:center;color:var(--text-muted)'>Brak utworzonych zawodników. Zanim rozpoczniesz zawody utwórz zawodników w sekcji</p><button class='btn secondary' data-onclick='UI.goPeople()'>Zawodnicy i drużyny</button><button class='btn danger' style='margin-top:10px' id='rpClear0'>— Brak zawodnika —</button><button class='btn' style='margin-top:10px' data-onclick='UI.closeModal()'>Anuluj</button>");
       $("rpClear0").onclick=()=>UI.clearRider(num);
       return;
     }
-    riderPicker({title:"Nr "+num+" — wybierz zawodnika",names:S.riders,
+    let pool=S.riders;
+    if(c.src)pool=S.riders.filter(n=>(S.rosters[c.src]||[]).includes(n));
+    riderPicker({title:"Nr "+num+" — wybierz zawodnika",names:pool,
       onPick:name=>UI.setRider(num,name),
       clear:{label:"— Brak zawodnika —",fn:()=>UI.clearRider(num)}});
   },
@@ -1169,6 +1176,17 @@ function renderLineup(){
   const c=cur();if(!c){UI.screen("home");return;}
   const sw=$("h2hSwitch");
   if(sw){sw.classList.toggle("on",!!c.h2h);sw.setAttribute("aria-checked",c.h2h?"true":"false");}
+  const sr=$("lineupSrc");
+  if(sr){
+    const srcOpts=c.format===23?["SGP"]:(c.format===22?["SEC","IMP"]:[]);
+    if(srcOpts.length){
+      sr.style.display="flex";
+      const curSrc=c.src||"all";
+      sr.innerHTML="<span class='src-lab'>Źródło zawodników:</span>"+
+        "<button class='srcchip"+(curSrc==="all"?" on":"")+"' data-onclick='UI.setLineupSrc(\"\")'>Wszyscy</button>"+
+        srcOpts.map(k=>"<button class='srcchip"+(curSrc===k?" on":"")+"' data-onclick='UI.setLineupSrc(\""+k+"\")'>"+k+"</button>").join("");
+    }else sr.style.display="none";
+  }
   let html="<table class='pts'><tr><th>Nr</th><th style='text-align:left'>Zawodnik</th></tr>";
   [...Array(18)].map((_,i)=>i+1).forEach(n=>{
     const name=c.mapping[n]||"";
