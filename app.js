@@ -679,16 +679,16 @@ const UI={
     const map={S:"13px",M:"16px",L:"19px"};
     document.documentElement.style.fontSize=map[S.settings.font]||"16px";
   },
-  /* Motyw kolorystyczny: "amber" (domyślny) albo "green" (Deep Green and Gold). Ustawienie jest specyficzne dla urządzenia. */
+  /* Motyw kolorystyczny: "amber" (ciemny, domyślny) albo "light" (jasny amber). Ustawienie jest specyficzne dla urządzenia. */
   setTheme(t){
-    S.settings.theme=t==="green"?"green":"amber";persist();UI.applyTheme();renderSettings();
+    S.settings.theme=t==="light"?"light":"amber";persist();UI.applyTheme();renderSettings();
   },
   applyTheme(){
-    const green=S.settings.theme==="green";
-    if(green)document.documentElement.setAttribute("data-theme","green");
+    const light=S.settings.theme==="light";
+    if(light)document.documentElement.setAttribute("data-theme","light");
     else document.documentElement.removeAttribute("data-theme");
     const mt=document.querySelector('meta[name="theme-color"]');
-    if(mt)mt.setAttribute("content",green?"#04110c":"#02040a");
+    if(mt)mt.setAttribute("content",light?"#faf5ea":"#02040a");
   },
 
   /* Przełącznik rozstrzygania remisów bezpośrednimi pojedynkami — suwak, bez potwierdzenia. */
@@ -1208,10 +1208,10 @@ function renderSettings(){
     const b=$("font"+sz);
     if(b)b.classList.toggle("primary",S.settings.font===sz);
   });
-  const g=S.settings.theme==="green";
-  const ta=$("themeAmber"),tg=$("themeGreen");
-  if(ta)ta.classList.toggle("primary",!g);
-  if(tg)tg.classList.toggle("primary",g);
+  const lt=S.settings.theme==="light";
+  const ta=$("themeAmber"),tl=$("themeLight");
+  if(ta)ta.classList.toggle("primary",!lt);
+  if(tl)tl.classList.toggle("primary",lt);
 }
 
 function renderLineup(){

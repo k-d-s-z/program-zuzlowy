@@ -24,7 +24,7 @@
 <meta name="apple-mobile-web-app-title" content="&#379;u&#380;el">
 
 <link rel="stylesheet" href="./app.css">
-<link rel="stylesheet" href="./theme-deepgreen.css">
+<link rel="stylesheet" href="./theme-jasny.css">
 <script src="./theme-init.js"></script>
 </head>
 <body>
@@ -34,8 +34,8 @@
 <section id="home" class="screen on">
   <div style="display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 0 4px;flex-wrap:wrap">
     <img src="./home-rider.png" width="96" height="96" alt="Program żużlowy" style="flex-shrink:0">
-    <div style="width:2px;align-self:stretch;min-height:56px;background:linear-gradient(180deg,transparent,#e2e8f0 20%,#e2e8f0 80%,transparent);flex-shrink:0"></div>
-    <div style="background:linear-gradient(180deg,#f8fafc 0%,#cbd5e1 55%,#94a3b8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;letter-spacing:2px;font-size:1.05rem;line-height:1.35;text-transform:uppercase;text-shadow:0 2px 6px rgba(0,0,0,0.5)">Program<br>&#380;u&#380;lowy</div>
+    <div class="home-sep" style="width:2px;align-self:stretch;min-height:56px;background:linear-gradient(180deg,transparent,#e2e8f0 20%,#e2e8f0 80%,transparent);flex-shrink:0"></div>
+    <div class="home-title" style="background:linear-gradient(180deg,#f8fafc 0%,#cbd5e1 55%,#94a3b8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;letter-spacing:2px;font-size:1.05rem;line-height:1.35;text-transform:uppercase;text-shadow:0 2px 6px rgba(0,0,0,0.5)">Program<br>&#380;u&#380;lowy</div>
   </div>
   <div class="chk-strip"></div>
   <div class="card">
@@ -72,8 +72,8 @@
     </div>
     <div style="display:flex;gap:6px;margin-top:10px">
       <span style="align-self:center;font-size:0.75rem;color:var(--text-muted);flex:1;font-weight:700">MOTYW:</span>
-      <button class="btn small" id="themeAmber" data-onclick="UI.setTheme('amber')">Amber</button>
-      <button class="btn small" id="themeGreen" data-onclick="UI.setTheme('green')">Deep Green</button>
+      <button class="btn small" id="themeAmber" data-onclick="UI.setTheme('amber')">Ciemny</button>
+      <button class="btn small" id="themeLight" data-onclick="UI.setTheme('light')">Jasny</button>
     </div>
     <div class="btnrow" style="margin-top:10px">
       <button class="btn" data-onclick="UI.exportData()">Zapisz kopi&#281; danych</button>

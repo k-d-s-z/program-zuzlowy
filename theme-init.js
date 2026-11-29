@@ -3,10 +3,10 @@
   try{
     var m=JSON.parse(localStorage.getItem("zuzel.v1.meta")||"{}");
     var t=m.settings&&m.settings.theme;
-    if(t==="green"){
-      document.documentElement.setAttribute("data-theme","green");
+    if(t==="light"){
+      document.documentElement.setAttribute("data-theme","light");
       var mt=document.querySelector('meta[name="theme-color"]');
-      if(mt)mt.setAttribute("content","#04110c");
+      if(mt)mt.setAttribute("content","#faf5ea");
     }
   }catch(e){}
 })();

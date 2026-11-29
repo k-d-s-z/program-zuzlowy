@@ -1,8 +1,8 @@
 /* Service Worker: cache-first, wyłącznie pliki z własnego hosta.
    Po zmianie index.html / app.js / app.css podbij numer wersji w CACHE. */
 const PREFIX="zuzel-";
-const CACHE=PREFIX+"v101";
-const CORE=["./","./index.html","./app.js","./app.css","./theme-deepgreen.css","./theme-init.js","./manifest.json"];
+const CACHE=PREFIX+"v102";
+const CORE=["./","./index.html","./app.js","./app.css","./theme-jasny.css","./theme-init.js","./manifest.json"];
 const OPT=["./icon-192.png","./home-rider.png","./icon-512.png","./icon-maskable-512.png","./apple-touch-icon.png","./baza-startowa.csv"];
 self.addEventListener("install",e=>{
   /* cache:"reload" — omija pamięć HTTP przeglądarki, żeby nowa wersja nie pobrała starych plików. */
