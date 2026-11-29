@@ -88,12 +88,12 @@ h3 { font-size: 0.85rem; color: var(--text-muted); text-align: center; letter-sp
   background: var(--btn-primary-bg-hover);
 }
 .btn.secondary {
-  background: #374151;
-  border: 1px solid #4b5563;
-  color: #f9fafb;
+  background: var(--ov-05);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
 }
 .btn.secondary:hover {
-  background: #4b5563;
+  background: var(--ov-10);
 }
 .btn.danger { background: var(--danger-btn-bg); border-color: var(--danger-btn-bd); color: var(--danger-fg); }
 .btn.hint { flex-direction: column; gap: 2px; }
@@ -371,7 +371,7 @@ table.pts td.plc:not(.tie) { cursor: default; }
 .switch {
   width: 56px; height: 30px; border-radius: 15px;
   border: 1px solid var(--border-color);
-  background: #374151;
+  background: var(--ov-05);
   position: relative; cursor: pointer; flex-shrink: 0;
   transition: background 0.15s ease;
 }
