@@ -872,8 +872,8 @@ const UI={
     const heats=compHeats(c);
     const next=heats.find(x=>!x.confirmed&&x.n>h.n&&!x.extra)||heats.find(x=>!x.confirmed&&!x.extra);
     if(next){
-      const el=document.getElementById("heat-"+next.n);
-      if(el)setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"start"}),50);
+      const hid="heat-"+next.n;
+      setTimeout(()=>{const el=document.getElementById(hid);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});},60);
     }
     rtIndividual(cur(),h);
   },
@@ -2566,8 +2566,8 @@ UI.lgConfirmHeat=function(heatIdx){
   /* Automatyczne przewinięcie do najbliższego otwartego wyścigu. */
   const ni=lgFirstOpenIdx(m);
   if(ni>=0){
-    const el=$("lgheat-"+m.heats[ni].n);
-    if(el)setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"start"}),60);
+    const hid="lgheat-"+m.heats[ni].n;
+    setTimeout(()=>{const el=$(hid);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});},60);
   }
 };
 UI.lgEditHeat=function(heatIdx){
@@ -3377,8 +3377,8 @@ UI.pmConfirmHeat=function(hi){
   rtPairs(pmc(),hi);
   const ni=pmFirstOpen(pmc());
   if(ni>=0){
-    const el=$("pmheat-"+pmc().pm.heats[ni].n);
-    if(el)setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"start"}),60);
+    const hid="pmheat-"+pmc().pm.heats[ni].n;
+    setTimeout(()=>{const el=$(hid);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});},60);
   }
 };
 UI.pmEditHeat=function(hi){
@@ -4090,8 +4090,8 @@ UI.qdConfirmHeat=function(hi){
   rtQuad(qdc(),hi);
   const ni=qdFirstOpen(qdc());
   if(ni>=0){
-    const el=$("qdheat-"+qdc().qd.heats[ni].n);
-    if(el)setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"start"}),60);
+    const hid="qdheat-"+qdc().qd.heats[ni].n;
+    setTimeout(()=>{const el=$(hid);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});},60);
   }
 };
 UI.qdEditHeat=function(hi){
