@@ -24,6 +24,8 @@
 <meta name="apple-mobile-web-app-title" content="&#379;u&#380;el">
 
 <link rel="stylesheet" href="./app.css">
+<link rel="stylesheet" href="./theme-deepgreen.css">
+<script src="./theme-init.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -67,6 +69,11 @@
       <button class="btn small" id="fontS" data-onclick="UI.setFont('S')">S</button>
       <button class="btn small" id="fontM" data-onclick="UI.setFont('M')">M</button>
       <button class="btn small" id="fontL" data-onclick="UI.setFont('L')">L</button>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:10px">
+      <span style="align-self:center;font-size:0.75rem;color:var(--text-muted);flex:1;font-weight:700">MOTYW:</span>
+      <button class="btn small" id="themeAmber" data-onclick="UI.setTheme('amber')">Amber</button>
+      <button class="btn small" id="themeGreen" data-onclick="UI.setTheme('green')">Deep Green</button>
     </div>
     <div class="btnrow" style="margin-top:10px">
       <button class="btn" data-onclick="UI.exportData()">Zapisz kopi&#281; danych</button>

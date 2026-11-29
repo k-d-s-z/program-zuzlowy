@@ -679,6 +679,17 @@ const UI={
     const map={S:"13px",M:"16px",L:"19px"};
     document.documentElement.style.fontSize=map[S.settings.font]||"16px";
   },
+  /* Motyw kolorystyczny: "amber" (domyślny) albo "green" (Deep Green and Gold). Ustawienie jest specyficzne dla urządzenia. */
+  setTheme(t){
+    S.settings.theme=t==="green"?"green":"amber";persist();UI.applyTheme();renderSettings();
+  },
+  applyTheme(){
+    const green=S.settings.theme==="green";
+    if(green)document.documentElement.setAttribute("data-theme","green");
+    else document.documentElement.removeAttribute("data-theme");
+    const mt=document.querySelector('meta[name="theme-color"]');
+    if(mt)mt.setAttribute("content",green?"#04110c":"#02040a");
+  },
 
   /* Przełącznik rozstrzygania remisów bezpośrednimi pojedynkami — suwak, bez potwierdzenia. */
   toggleH2H(fromModal){
@@ -1197,6 +1208,10 @@ function renderSettings(){
     const b=$("font"+sz);
     if(b)b.classList.toggle("primary",S.settings.font===sz);
   });
+  const g=S.settings.theme==="green";
+  const ta=$("themeAmber"),tg=$("themeGreen");
+  if(ta)ta.classList.toggle("primary",!g);
+  if(tg)tg.classList.toggle("primary",g);
 }
 
 function renderLineup(){
@@ -4382,6 +4397,7 @@ function qdScorebarHtml(c){
 renderHome();
 /* Zastosowanie zapisanego rozmiaru czcionki przy starcie aplikacji. */
 UI.applyFont();
+UI.applyTheme();
 /* Pływające menu zawodów indywidualnych (Klasyfikacja / Wyścigi). */
 (function(){
   $("ptsBar").innerHTML=fbtn("","Ekran główny","UI.leave(\"points\")","home")+
