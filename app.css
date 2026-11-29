@@ -459,6 +459,12 @@ table.lg-rt td.lg-bon { font-weight: 800; color: var(--accent); background: var(
 /* Ekran składów drużyny (lineup meczu ligowego) */
 .lg-lineuprow { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
 .lg-lineuprow .no { font-family: var(--font-head); font-weight: 800; color: var(--accent); width: 34px; text-align: center; flex-shrink: 0; }
+.lu-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 6px 2px; background: transparent; border: 0; border-bottom: 1px solid var(--ov-06); color: var(--text-main); font: inherit; text-align: left; cursor: pointer; }
+.lu-row:active { background: var(--ov-05); }
+.lu-row .no { font-family: var(--font-head); font-weight: 800; color: var(--accent); width: 34px; text-align: center; flex-shrink: 0; }
+.lu-row .nm { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lu-row.empty .nm { color: var(--text-muted); }
+.lu-chev { color: var(--text-muted); font-size: 1.2rem; line-height: 1; padding: 0 6px; }
 
 /* A11y: respektowanie preferencji prefers-reduced-motion — wyłącza animacje. */
 @media (prefers-reduced-motion: reduce) {

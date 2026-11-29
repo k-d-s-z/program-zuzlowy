@@ -448,7 +448,7 @@ const UI={
 
   editRider(i){
     const old=S.riders[i];
-    UI.openModal("<h3>Edycja</h3><label for='nr' class='sr-label'>Imię i nazwisko</label><input type='text' id='nr' value='"+escq(old)+"' style='width:100%;margin-bottom:12px'>" + lgCatToggleHtml() + "<button class='btn primary' id='ok'>Zapisz</button><button class='btn danger' id='del'>Usuń</button><button class='btn' data-onclick='UI.closeModal()'>Anuluj</button>");
+    UI.openModal("<h3>Edycja</h3><label for='nr' class='sr-label'>Imię i nazwisko</label><input type='text' id='nr' value='"+escq(old)+"' style='width:100%;margin-bottom:12px'>" + lgCatToggleHtml() + "<button class='btn primary' id='ok'>Zapisz</button><div class='divider'></div><button class='btn danger' id='del'>Usuń</button><button class='btn' data-onclick='UI.closeModal()'>Anuluj</button>");
     const isJr=lgBindCatToggle();
     if((S.juniors||[]).includes(old))$("catJ").click();
     const refreshRiderViews=()=>{renderRiderLib();if($("teamDetail").classList.contains("on"))renderTeamDetail();};
@@ -496,7 +496,7 @@ const UI={
   },
   startComp(){UI.screen("pick");},
   newComp(fmt){
-    const c=newComp(fmt);S.comps[c.id]=c;S.current=c.id;c.launched=false;persist();
+    const c=newComp(fmt);S.comps[c.id]=c;S.current=c.id;S.settings.lastComp=c.id;c.launched=false;persist();
     UI.screen("lineup");
   },
   cancelLineup(){UI.confirm("Porzucić tworzenie zawodów?",()=>{const id=S.current;delete S.comps[id];S.current=null;DB.removeComp(id);persist();UI.screen("home");});},
@@ -808,7 +808,7 @@ const UI={
       html+="<p style='text-align:center;font-size:0.78rem;color:var(--text-muted);margin:0 0 10px'>Obecnie: <b>"+escq(e.mark)+"</b>"+(e.repl?" (zast. "+escq(c.mapping[e.repl]||"?")+")":"")+". Wybierz inny kod, aby go zmienić"+(SUB_CODES.includes(e.mark)?" (ten sam kod — zmiana zastępcy)":"")+".</p>";
     }
     html+=MARKS.map((m,mi)=>"<button class='btn small "+(e.mark===m?"primary":"")+"' style='margin:3px;width:auto' data-onclick='UI.setMarkIdx("+heatN+","+slotIdx+","+mi+")'>"+m+"</button>").join("");
-    if(e.mark)html+="<button class='btn danger' data-onclick='UI.setMark("+heatN+","+slotIdx+",null)'>Usuń wykluczenie</button>";
+    if(e.mark)html+="<div class='divider'></div><button class='btn danger' data-onclick='UI.setMark("+heatN+","+slotIdx+",null)'>Usuń wykluczenie</button>";
     html+="<button class='btn' style='margin-top:10px' data-onclick='UI.closeModal()'>Anuluj</button>";
     UI.openModal(html);
   },
@@ -1191,14 +1191,14 @@ function renderLineup(){
         srcOpts.map(k=>"<button class='srcchip"+(curSrc===k?" on":"")+"' data-onclick='UI.setLineupSrc(\""+k+"\")'>"+k+"</button>").join("");
     }else sr.style.display="none";
   }
-  let html="<table class='pts'><tr><th>Nr</th><th style='text-align:left'>Zawodnik</th></tr>";
+  let html="";
   [...Array(18)].map((_,i)=>i+1).forEach(n=>{
     const name=c.mapping[n]||"";
-    html+="<tr><td class='num'>"+n+"</td><td style='text-align:left'>"+
-      "<button class='btn small' style='width:100%;text-transform:none;font-size:0.85rem' data-onclick='UI.pickLineup("+n+")'>"+
-      (name?escq(name):"— Wybierz —")+"</button></td></tr>";
+    html+="<button type='button' class='lu-row"+(name?"":" empty")+"' data-onclick='UI.pickLineup("+n+")' aria-label='Nr "+n+(name?" — "+escq(name):" — wybierz zawodnika")+"'>"+
+      "<span class='no'>"+n+"</span>"+
+      "<span class='nm'>"+(name?escq(name):"— Wybierz —")+"</span>"+
+      "<span class='lu-chev' aria-hidden='true'>&rsaquo;</span></button>";
   });
-  html+="</table>";
   $("lineupList").innerHTML=html;
 }
 
@@ -1752,7 +1752,7 @@ UI.teamDetailBack=function(){
 };
 UI.editTeam=function(idx){
   const old=S.teams[idx].name;
-  UI.openModal("<h3>Edycja drużyny</h3><input type='text' id='tn' value='"+escq(old)+"' style='width:100%;margin-bottom:12px'><button class='btn primary' id='ok'>Zapisz</button><button class='btn danger' id='del'>Usuń</button><button class='btn' data-onclick='UI.closeModal()'>Anuluj</button>");
+  UI.openModal("<h3>Edycja drużyny</h3><input type='text' id='tn' value='"+escq(old)+"' style='width:100%;margin-bottom:12px'><button class='btn primary' id='ok'>Zapisz</button><div class='divider'></div><button class='btn danger' id='del'>Usuń</button><button class='btn' data-onclick='UI.closeModal()'>Anuluj</button>");
   const refresh=()=>{
     if(LgFromLeague&&LgW){LgFromLeague=false;UI.screen("lgTeam");}
     else if($("teamDetail").classList.contains("on"))renderTeamDetail();
