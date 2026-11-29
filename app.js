@@ -81,12 +81,13 @@ const DB={
     return {riders:Array.isArray(meta.riders)?meta.riders:[],comps,current:(meta.current&&comps[meta.current])?meta.current:null,
       teams:Array.isArray(meta.teams)?meta.teams:[],
       juniors:Array.isArray(meta.juniors)?meta.juniors:[],
-      rosters:(meta.rosters&&typeof meta.rosters==="object")?meta.rosters:{SGP:[],SEC:[],IMP:[],INNE:[]},
+      rosters:(meta.rosters&&typeof meta.rosters==="object")?meta.rosters:{SGP:[],SEC:[],IMP:[]},
       settings:Object.assign({font:"M"},(meta.settings&&typeof meta.settings==="object")?meta.settings:{})};
   },
   removeComp(id){store.remove(this.compKey(id));store.remove(LS+".prestart."+id);}
 };
 let S=DB.loadAll();
+if(S.rosters&&S.rosters.INNE)delete S.rosters.INNE;
 function persist(){
   /* Atomowość na miarę localStorage: przed zapisem pamiętamy poprzednie wartości kluczy; jeśeli którykolwiek zapis rzuci, przywracamy STARY stan w storage — dzięki temu RAM i dysk nie rozjeżdżają się po połączonym zapisie. */
   const meta={riders:S.riders,current:S.current,settings:S.settings,teams:S.teams,juniors:S.juniors,rosters:S.rosters};
@@ -540,7 +541,7 @@ const UI={
     const n=Object.keys(S.comps||{}).length;
     /* Bez zapisanych zawodów nie ma o co pytać — kopia zawiera samą bazę (zawodnicy, drużyny, listy serii). */
     if(!n){UI.doExport(false);return;}
-    UI.openModal("<h3>Zapisz kopię danych</h3><p style='text-align:center;margin:0 0 14px'>Kopia zawsze zawiera zawodników, drużyny oraz listy zawodników SGP, SEC, IMP i INNE.<br>Czy dołączyć też historię zawodów ("+n+")?</p>"+
+    UI.openModal("<h3>Zapisz kopię danych</h3><p style='text-align:center;margin:0 0 14px'>Kopia zawsze zawiera zawodników, drużyny oraz listy zawodników SGP, SEC i IMP.<br>Czy dołączyć też historię zawodów ("+n+")?</p>"+
       "<button class='btn primary' id='xyes'>Z historią zawodów</button>"+
       "<button class='btn' id='xno'>Bez historii zawodów</button>"+
       "<button class='btn' data-onclick='UI.closeModal()'>Anuluj</button>");
@@ -570,12 +571,12 @@ const UI={
       const err=validateData(d);
       if(err){UI.toast("❌ Nieprawidłowa kopia: "+err);return;}
       const hasComps=d.comps!==undefined;
-      UI.confirm("<b>Kopia"+(d.exportedAt&&!isNaN(new Date(d.exportedAt))?" z "+escq(new Date(d.exportedAt).toLocaleString("pl-PL")):"")+":</b><br>"+d.riders.length+" zawodników · "+(Array.isArray(d.teams)?d.teams.length:0)+" drużyn · "+(hasComps?Object.keys(d.comps).length+" zawodów":"bez historii zawodów")+"<br><br>"+(hasComps?"Przywrócenie kopii zastąpi WSZYSTKIE obecne dane (zawodników, drużyny, listy SGP/SEC/IMP/INNE i historię zawodów). Kontynuować?":"Przywrócenie kopii zastąpi obecnych zawodników, drużyny i listy SGP/SEC/IMP/INNE. Historia zawodów zostanie zachowana. Kontynuować?"),()=>{
+      UI.confirm("<b>Kopia"+(d.exportedAt&&!isNaN(new Date(d.exportedAt))?" z "+escq(new Date(d.exportedAt).toLocaleString("pl-PL")):"")+":</b><br>"+d.riders.length+" zawodników · "+(Array.isArray(d.teams)?d.teams.length:0)+" drużyn · "+(hasComps?Object.keys(d.comps).length+" zawodów":"bez historii zawodów")+"<br><br>"+(hasComps?"Przywrócenie kopii zastąpi WSZYSTKIE obecne dane (zawodników, drużyny, listy SGP/SEC/IMP i historię zawodów). Kontynuować?":"Przywrócenie kopii zastąpi obecnych zawodników, drużyny i listy SGP/SEC/IMP. Historia zawodów zostanie zachowana. Kontynuować?"),()=>{
         /* Sanityzacja tekstów z pliku: znaki kontrolne i limity długości — także po walidacji. */
         d.riders=d.riders.map(r=>cleanText(r,100)).filter(Boolean);
         d.teams=(Array.isArray(d.teams)?d.teams:[]).map(t=>({...t,name:cleanText(t.name,100)||"Drużyna",riders:t.riders.map(r=>cleanText(r,100)).filter(Boolean)}));
         d.juniors=(Array.isArray(d.juniors)?d.juniors:[]).map(r=>cleanText(r,100)).filter(Boolean);
-        if(d.rosters&&typeof d.rosters==="object"){const ro={};Object.keys(d.rosters).forEach(k=>{const kk=cleanText(k,10);if(!kk||kk==="__proto__"||kk==="constructor"||kk==="prototype")return;ro[kk]=d.rosters[k].map(r=>cleanText(r,100)).filter(Boolean);});d.rosters=ro;}
+        if(d.rosters&&typeof d.rosters==="object"){const ro={};Object.keys(d.rosters).forEach(k=>{const kk=cleanText(k,10);if(!kk||kk==="__proto__"||kk==="constructor"||kk==="prototype"||kk==="INNE")return;ro[kk]=d.rosters[k].map(r=>cleanText(r,100)).filter(Boolean);});d.rosters=ro;}
         if(!hasComps)d.comps={};
         Object.values(d.comps).forEach(c=>{["home","away"].forEach(k=>{if(c&&c[k]&&typeof c[k].name==="string")c[k].name=cleanText(c[k].name,100);});});
         Object.values(d.comps).forEach(c=>{if(c&&c.pairs&&c.pm)c.pm.teams.forEach(t=>{t.name=cleanText(t.name,100)||"Drużyna";t.riders=t.riders.map(r=>r==null?null:cleanText(r,100));});});
@@ -596,7 +597,7 @@ const UI={
           S={riders:d.riders,comps:hasComps?d.comps:oldS.comps,current:hasComps?null:oldS.current,settings:oldS.settings,
              teams:Array.isArray(d.teams)?d.teams:[],
              juniors:Array.isArray(d.juniors)?d.juniors:[],
-             rosters:(d.rosters&&typeof d.rosters==="object")?d.rosters:{SGP:[],SEC:[],IMP:[],INNE:[]}};
+             rosters:(d.rosters&&typeof d.rosters==="object")?d.rosters:{SGP:[],SEC:[],IMP:[]}};
           DB.set(DB.metaKey,{riders:S.riders,current:S.current,settings:S.settings,teams:S.teams,juniors:S.juniors,rosters:S.rosters});
         }catch(e){
           try{
@@ -1057,11 +1058,14 @@ function renderRiderLib(){
   if(!list.length){el.innerHTML=emptyState("Brak zawodników na liście.");return;}
   el.innerHTML=list.map(name=>{
     const gi=S.riders.indexOf(name);
+    const nat=nationalOfRider(name);
     const club=teamOfRider(name);
     const isJr=!!(S.juniors||[]).includes(name);
     const cats=!series?Object.keys(S.rosters||{}).filter(s=>(S.rosters[s]||[]).includes(name)):[];
     const catHtml=cats.length?"<span class='rl-cat'>"+cats.join("</span><span class='rl-cat'>")+"</span>":"";
-    const info="<div class='rl-info'><div class='rl-name'>"+escq(name)+(isJr?" <span class='rl-j' title='Junior'>J</span>":"")+catHtml+"</div>"+(club?"<div class='rl-sub'>"+escq(club)+"</div>":"")+"</div>";
+    const badge="<span class='rl-j"+(isJr?"":" rl-s")+"' title='"+(isJr?"Junior":"Senior")+"'>"+(isJr?"J":"S")+"</span>";
+    const sub=series?((series==="SGP"||series==="SEC")?(nat||club):club):(club||nat);
+    const info="<div class='rl-info'><div class='rl-name'>"+escq(name)+" "+badge+catHtml+"</div>"+(sub?"<div class='rl-sub'>"+escq(sub)+"</div>":"")+"</div>";
     const del=series?"<button class='iconbtn xs danger' title='Usuń' aria-label='Usuń z listy' data-rr-name='"+escq(name)+"'>"+ICON_X+"</button>":"";
     return "<div class='rl-row'>"+info+"<div class='rl-btns'>"+(gi<0?"":"<button class='iconbtn xs' title='Edytuj' aria-label='Edytuj zawodnika' data-edit-rider='"+gi+"'>"+ICON_EDIT+"</button>")+del+"</div></div>";
   }).join("");
@@ -1688,6 +1692,10 @@ function teamOfRider(name){
   const t=S.teams.find(t=>!t.national&&t.riders.includes(name));
   return t?t.name:null;
 }
+function nationalOfRider(name){
+  const t=S.teams.find(t=>t.national&&t.riders.includes(name));
+  return t?t.name:null;
+}
 UI.openRoster=function(series){S.uiSeries=series;UI.screen("riders");};
 UI.addRosterRider=function(){
   const series=S.uiSeries;
@@ -1781,39 +1789,30 @@ function renderTeams(){
   el.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>UI.openTeam(+b.dataset.open));
   el.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>UI.editTeam(+b.dataset.edit));
 }
-function setRiderCat(nm,jr){mutate(()=>{if(!S.juniors)S.juniors=[];S.juniors=S.juniors.filter(n=>n!==nm);if(jr)S.juniors.push(nm);});}
 function renderTeamDetail(){
   const t=S.teams[S.uiTeam];if(!t){UI.screen("teams");return;}
   $("teamDetailTitle").textContent=t.name.toUpperCase();
   const el=$("teamRiderList");
   if(!t.riders.length){el.innerHTML=emptyState("Brak zawodników w drużynie.","<button class='btn primary' data-onclick='UI.assignTeamRider()'>Przypisz z bazy</button><button class='btn' data-onclick='UI.addTeamRider()'>+ Dodaj ręcznie</button>");return;}
-  /* Wiersz = tylko nazwisko (+ znaczek J). Kategoria, zmiana nazwiska i usunięcie są w menu zawodnika. */
   const real=rpSorted(t.riders.filter(n=>n!==LG_ZZ_NAME));
-  el.innerHTML="<div class='tr-hint'>Dotknij zawodnika, aby zmienić kategorię (S/J), nazwisko lub usunąć go z drużyny.</div>"+
+  el.innerHTML="<div class='tr-hint'>Ołówek — edycja zawodnika (nazwisko, kategoria S/J), X — usunięcie z drużyny.</div>"+
     real.map(name=>{
       const isJr=!!(S.juniors||[]).includes(name);
-      return "<button type='button' class='tr-row' data-trm='"+escq(name)+"'><span class='tr-name'>"+escq(name)+"</span>"+(isJr?"<span class='rl-j' title='Junior'>J</span>":"")+"<span class='tr-chev' aria-hidden='true'>&rsaquo;</span></button>";
+      const gi=S.riders.indexOf(name);
+      return "<div class='rl-row'><div class='rl-info'><div class='rl-name'>"+escq(name)+" <span class='rl-j"+(isJr?"":" rl-s")+"' title='"+(isJr?"Junior":"Senior")+"'>"+(isJr?"J":"S")+"</span></div></div>"+
+        "<div class='rl-btns'>"+(gi>=0?"<button class='iconbtn xs' title='Edytuj' aria-label='Edytuj zawodnika' data-tr-edit='"+gi+"'>"+ICON_EDIT+"</button>":"")+
+        "<button class='iconbtn xs danger' title='Usuń z drużyny' aria-label='Usuń z drużyny' data-tr-rm='"+escq(name)+"'>"+ICON_X+"</button></div></div>";
     }).join("")+
     (t.riders.includes(LG_ZZ_NAME)?"<div class='tr-zz'><b>Zawodnik zastępowany (ZZ)</b><br><small>pozycja specjalna w składzie ligowym — nie jest zawodnikiem</small></div>":"");
-  el.querySelectorAll("[data-trm]").forEach(b=>b.onclick=()=>UI.teamRiderMenu(b.dataset.trm));
+  el.querySelectorAll("[data-tr-edit]").forEach(b=>b.onclick=()=>UI.editRider(+b.dataset.trEdit));
+  el.querySelectorAll("[data-tr-rm]").forEach(b=>b.onclick=()=>UI.removeTeamRider(b.dataset.trRm));
 }
-UI.teamRiderMenu=function(name){
+UI.removeTeamRider=function(name){
   const t=S.teams[S.uiTeam];if(!t||!t.riders.includes(name))return;
-  const gi=S.riders.indexOf(name);
-  UI.openModal("<h3>"+escq(name)+"</h3><p style='text-align:center;font-size:0.78rem;color:var(--text-muted);margin:0 0 8px'>Kategoria</p>"+lgCatToggleHtml()+
-    (gi>=0?"<button class='btn' id='trEdit'>Zmień nazwisko…</button>":"")+
-    "<button class='btn danger' id='trRm'>Usuń z drużyny</button><button class='btn' data-onclick='UI.closeModal()'>Zamknij</button>");
-  const paint=()=>{const jr=(S.juniors||[]).includes(name);$("catS").className="btn small "+(jr?"secondary":"primary");$("catJ").className="btn small "+(jr?"primary":"secondary");};
-  paint();
-  $("catS").onclick=()=>{setRiderCat(name,false);paint();renderTeamDetail();};
-  $("catJ").onclick=()=>{setRiderCat(name,true);paint();renderTeamDetail();};
-  if(gi>=0)$("trEdit").onclick=()=>{UI.closeModal();UI.editRider(gi);};
-  $("trRm").onclick=()=>{
-    UI.confirm("Usunąć <b>"+escq(name)+"</b> z drużyny <b>"+escq(t.name)+"</b>?<br><small style='color:var(--text-muted)'>Zawodnik zostaje we wspólnej bazie.</small>",()=>{
-      mutate(()=>{t.riders=t.riders.filter(n=>n!==name);});
-      renderTeamDetail();
-    });
-  };
+  UI.confirm("Usunąć <b>"+escq(name)+"</b> z drużyny <b>"+escq(t.name)+"</b>?<br><small style='color:var(--text-muted)'>Zawodnik zostaje we wspólnej bazie.</small>",()=>{
+    mutate(()=>{t.riders=t.riders.filter(n=>n!==name);});
+    renderTeamDetail();
+  });
 };
 UI.addTeamRider=function(){
   const t=S.teams[S.uiTeam];if(!t)return;
@@ -4476,6 +4475,7 @@ function bdPlan(table,fresh){
     d.series.forEach(sr=>{
       const sk=bdKey(sr);let key=rosterKeys.get(sk);
       if(!key){
+        if(sr==="INNE"){plan.warns.push(name+": seria „INNE” nie jest już obsługiwana — pominięta.");return;}
         if(sr.length>10||/[^A-Z0-9ĄĆĘŁŃÓŚŹŻ_-]/.test(sr)){plan.warns.push(name+": nieprawidłowa nazwa serii „"+sr+"” — pominięta.");return;}
         key=sr;rosterKeys.set(sk,key);newSer.add(key);plan.newSeries.push(key);
       }
