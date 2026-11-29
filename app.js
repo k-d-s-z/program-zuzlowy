@@ -3786,6 +3786,7 @@ function qdNomOn(c,hi){const h=c.qd.heats[hi];return !!h&&!h.extra&&h.n>16&&!h.c
 /* Czy zawodnik k drużyny t może być nominowany do biegu hi — tekst błędu albo null. */
 function qdNomCheck(c,hi,t,k){
   const tm=c.qd.teams[t];
+  if(k===4)return "Rezerwowy jedzie w biegach 17\u201320 tylko jako rezerwa zwyk\u0142a (RZ).";
   if(!tm.riders[k])return "Brak zawodnika.";
   const u=qdUsage(c,t,hi);
   let n=u[k].own;
@@ -4024,7 +4025,7 @@ UI.qdNomOpen=function(hi,t){
   if(!qdNomAllowed(c,t)){UI.toast("Najpierw wybiera: "+c.qd.teams[qdNomFirst(c)].name+".");return;}
   let html="<h3>Bieg "+escq(qdLabel(h))+" — "+escq(tm.name)+"</h3><p style='text-align:center;font-size:0.78rem;color:var(--text-muted);margin:0 0 10px'>Kto wjedzie w tym biegu?</p>";
   const u=qdUsage(c,t,hi);
-  [0,1,2,3,4].filter(k=>tm.riders[k]).forEach(k=>{
+  [0,1,2,3].filter(k=>tm.riders[k]).forEach(k=>{
     const e=qdNomCheck(c,hi,t,k);
     let left=5-u[k].own;c.qd.heats.forEach((x,i)=>{if(i!==hi&&!x.extra&&x.n>16&&!x.confirmed&&x.slots[t].orig===k)left--;});
     html+=e
@@ -4263,7 +4264,6 @@ function qdHeatHtml(c,hi){
   const active=!h.confirmed&&hi===fo&&ready;
   const nomOn=qdNomOn(c,hi)&&h.n===17&&(!qdNomComplete(c)||QdNomEdit);
   const dim=!h.confirmed&&!active&&!nomOn;
-  const tag=h.n>16?"<span class='pm-tag'>TRENERZY</span>":"";
   const fins=qdFinishers(h);
   let rows;
   if(nomOn){
@@ -4319,7 +4319,7 @@ function qdHeatHtml(c,hi){
     "</div>";
   const scoreTxt="";
   return "<div id='qdheat-"+h.n+"' class='heat"+(h.confirmed?" done":"")+(active?" active":"")+(dim?" dim":"")+"'>"+
-    "<div class='heathead'><span class='heatnum'>BIEG "+escq(qdLabel(h))+tag+(h.time?"<span class='heattime'>"+escq(h.time)+"</span>":"")+"</span>"+
+    "<div class='heathead'><span class='heatnum'>BIEG "+escq(qdLabel(h))+(h.time?"<span class='heattime'>"+escq(h.time)+"</span>":"")+"</span>"+
     "<div class='lg-headright'>"+(scoreTxt?"<div class='lg-heatscore'>"+scoreTxt+"</div>":"")+actions+"</div></div>"+
     "<div class='hrows'>"+rows+"</div></div>";
 }

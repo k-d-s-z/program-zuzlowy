@@ -42,7 +42,7 @@ assert.equal(run(`qdEditable(qdc(),16)`),false);
 run(`UI.qdConfirmHeat(16)`);assert.equal(run(`qdc().qd.heats[16].confirmed`),false);
 // html renders
 const hh=run(`qdTeamsHtml(qdc())+qdHeatHtml(qdc(),3)+qdHeatHtml(qdc(),16)+qdScorebarHtml(qdc())`);
-assert(hh.includes('Polska')&&hh.includes('TRENERZY'));
+assert(hh.includes('Polska')&&!hh.includes('TRENERZY'));
 // exclusion in heat: reset heat 16 etc. use a fresh comp
 run(`(function(){UI.confirm=(m,f)=>f();UI.qdResetHeat(15);})()`);
 run(`(function(){const h=qdc().qd.heats[15];UI.qdSetExcl(15,2,'W');})()`);
