@@ -110,8 +110,8 @@ h3 { font-size: 0.85rem; color: var(--text-muted); text-align: center; letter-sp
 .catgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:6px; }
 .catgrid .btn { margin:0; gap:8px; }
 .srcrow { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px; padding:8px 6px 2px; }
-.srcrow .src-lab { font-size:0.72rem; font-weight:800; color:var(--text-muted); letter-spacing:0.5px; }
-.srcchip { padding:5px 12px; border-radius:999px; border:1px solid var(--border-color); background:var(--ov-03); color:var(--text-main); font-weight:800; font-size:0.78rem; font-family:inherit; cursor:pointer; }
+.srcrow .src-lab { font-size:0.9rem; font-weight:800; color:var(--text-muted); letter-spacing:0.5px; }
+.srcchip { padding:6px 14px; border-radius:999px; border:1px solid var(--border-color); background:var(--ov-03); color:var(--text-main); font-weight:800; font-size:0.9rem; font-family:inherit; cursor:pointer; }
 .srcchip.on { border-color:var(--btn-primary-bd); background:var(--btn-primary-bg); color:var(--btn-primary-fg); }
 .btnrow .btn { margin:0; }
 
