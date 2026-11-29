@@ -1188,7 +1188,7 @@ function renderLineup(){
     if(srcOpts.length){
       sr.style.display="flex";
       const curSrc=c.src||"all";
-      sr.innerHTML="<span class='src-lab'>Źródło zawodników:</span>"+
+      sr.innerHTML="<span class='src-lab'>Zawodnicy:</span>"+
         "<button class='srcchip"+(curSrc==="all"?" on":"")+"' data-onclick='UI.setLineupSrc(\"\")'>Wszyscy</button>"+
         srcOpts.map(k=>"<button class='srcchip"+(curSrc===k?" on":"")+"' data-onclick='UI.setLineupSrc(\""+k+"\")'>"+k+"</button>").join("");
     }else sr.style.display="none";
