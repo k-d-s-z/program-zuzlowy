@@ -358,8 +358,8 @@ const $=id=>document.getElementById(id);
    do drużyny (6-8 / 14-16 to miejsca juniorów) i do serii indywidualnych. */
 function lgCatToggleHtml(){
   return "<div style='display:flex;gap:8px;margin-bottom:12px'>"+
-    "<button class='btn small primary' style='flex:1' id='catS'>Senior (S)</button>"+
-    "<button class='btn small secondary' style='flex:1' id='catJ'>Junior (J)</button></div>";
+    "<button class='btn small primary grow' id='catS'>Senior (S)</button>"+
+    "<button class='btn small secondary grow' id='catJ'>Junior (J)</button></div>";
 }
 function lgBindCatToggle(){
   let jr=false;
@@ -448,7 +448,7 @@ const UI={
 
   editRider(i){
     const old=S.riders[i];
-    UI.openModal("<h3>Edycja</h3><label for='nr' class='sr-label'>Imię i nazwisko</label><input type='text' id='nr' value='"+escq(old)+"' style='width:100%;margin-bottom:12px'>" + lgCatToggleHtml() + "<button class='btn primary' id='ok'>Zapisz</button><div class='divider'></div><button class='btn danger' id='del'>Usuń</button><button class='btn' data-onclick='UI.closeModal()'>Anuluj</button>");
+    UI.openModal("<h3>Edycja</h3><label for='nr' class='sr-label'>Imię i nazwisko</label><input class='wfull' type='text' id='nr' value='"+escq(old)+"' >" + lgCatToggleHtml() + "<button class='btn primary' id='ok'>Zapisz</button><div class='divider'></div><button class='btn danger' id='del'>Usuń</button><button class='btn' data-onclick='UI.closeModal()'>Anuluj</button>");
     const isJr=lgBindCatToggle();
     if((S.juniors||[]).includes(old))$("catJ").click();
     const refreshRiderViews=()=>{renderRiderLib();if($("teamDetail").classList.contains("on"))renderTeamDetail();};
@@ -487,7 +487,7 @@ const UI={
       $("rnAll").onclick=()=>applyRename(v,true);
       $("rnLib").onclick=()=>applyRename(v,false);
     };
-    $("del").onclick=()=>{UI.closeModal();UI.confirm("Usunąć zawodnika <b>"+escq(old)+"</b> z bazy?<br><small style='color:var(--text-muted)'>Nazwisko pozostanie w już utworzonych zawodach — ich wyniki się nie zmienią.</small>",()=>{
+    $("del").onclick=()=>{UI.closeModal();UI.confirm("Usunąć zawodnika <b>"+escq(old)+"</b> z bazy?<br><small class='muted' >Nazwisko pozostanie w już utworzonych zawodach — ich wyniki się nie zmienią.</small>",()=>{
       const snap=JSON.stringify(S);
       S.riders.splice(i,1);
       if(!persist()){try{S=JSON.parse(snap);}catch(e){}return;}
@@ -509,14 +509,14 @@ const UI={
   },
   promptName(cb){
     const c=cur();if(!c)return;
-    UI.openModal("<h3>Nazwa zawodów</h3><input type='text' id='compName' placeholder='np. Grand Prix Polski w Lublinie' style='margin-bottom:12px'><button class='btn primary' id='nameOk'>Zapisz</button><button class='btn' id='nameSkip'>Domyślna nazwa</button>");
+    UI.openModal("<h3>Nazwa zawodów</h3><input class='mb12' type='text' id='compName' placeholder='np. Grand Prix Polski w Lublinie' ><button class='btn primary' id='nameOk'>Zapisz</button><button class='btn' id='nameSkip'>Domyślna nazwa</button>");
     const fin=(v)=>{c.name=cleanText(v,80)||("Zawody "+c.format+"-biegowe");persist();UI.closeModal();cb&&cb();};
     $("nameOk").onclick=()=>{fin($("compName").value);};
     $("nameSkip").onclick=()=>{fin("");};
   },
   renameComp(id){
     const c=S.comps[id];if(!c)return;
-    UI.openModal("<h3>Zmień nazwę zawodów</h3><input type='text' id='compName2' value=\""+escq(c.name||"")+"\" style='margin-bottom:12px'><button class='btn primary' id='renOk'>Zapisz</button><button class='btn' data-onclick='UI.closeModal()'>Anuluj</button>");
+    UI.openModal("<h3>Zmień nazwę zawodów</h3><input class='mb12' type='text' id='compName2' value=\""+escq(c.name||"")+"\" ><button class='btn primary' id='renOk'>Zapisz</button><button class='btn' data-onclick='UI.closeModal()'>Anuluj</button>");
     $("renOk").onclick=()=>{
       const v=cleanText($("compName2").value,80);
       if(v)c.name=v;
@@ -526,13 +526,13 @@ const UI={
   },
   leave(){
     const c=cur();
-    let msg="Na pewno wrócić do ekranu głównego?<br><small style='color:var(--text-muted)'>Bieżący stan zawodów zostanie automatycznie zapisany.</small>";
+    let msg="Na pewno wrócić do ekranu głównego?<br><small class='muted' >Bieżący stan zawodów zostanie automatycznie zapisany.</small>";
     if(c){
       const heats=compHeats(c).filter(h=>!h.extra);
       const openCnt=heats.filter(h=>!h.confirmed).length;
       const doneCnt=heats.filter(h=>h.confirmed).length;
       if(doneCnt>0&&openCnt>0)
-        msg="<b style='color:var(--warn)'>⚠ Uwaga: zawody w toku — "+openCnt+" niezatwierdzonych biegów.</b><br><small style='color:var(--text-muted)'>Bieżący stan zostanie zapisany i można do nich wrócić z ekranu głównego.</small>";
+        msg="<b class='warnc' >⚠ Uwaga: zawody w toku — "+openCnt+" niezatwierdzonych biegów.</b><br><small class='muted' >Bieżący stan zostanie zapisany i można do nich wrócić z ekranu głównego.</small>";
     }
     UI.confirm(msg,()=>{UI.screen("home");});
   },
@@ -634,7 +634,7 @@ const UI={
   },
   pickLineup(num){    const c=cur();if(!c)return;
     if(!S.riders.length){
-      UI.openModal("<h3>Nr "+num+" — wybierz zawodnika</h3><p style='text-align:center;color:var(--text-muted)'>Brak utworzonych zawodników. Zanim rozpoczniesz zawody utwórz zawodników w sekcji</p><button class='btn secondary' data-onclick='UI.goPeople()'>Zawodnicy i drużyny</button><button class='btn danger' style='margin-top:10px' id='rpClear0'>— Brak zawodnika —</button><button class='btn' style='margin-top:10px' data-onclick='UI.closeModal()'>Anuluj</button>");
+      UI.openModal("<h3>Nr "+num+" — wybierz zawodnika</h3><p class='tac muted' >Brak utworzonych zawodników. Zanim rozpoczniesz zawody utwórz zawodników w sekcji</p><button class='btn secondary' data-onclick='UI.goPeople()'>Zawodnicy i drużyny</button><button class='btn danger mt10' id='rpClear0'>— Brak zawodnika —</button><button class='btn mt10' data-onclick='UI.closeModal()'>Anuluj</button>");
       $("rpClear0").onclick=()=>UI.clearRider(num);
       return;
     }
@@ -697,7 +697,7 @@ const UI={
     if(currentPick){
       html+="<button class='btn danger' data-onclick='UI.clearTieOverride("+num+")'>Cofnij wybór (Przywróć "+g.start+"–"+end+")</button>";
     }
-    html+="<button class='btn' style='margin-top:10px' data-onclick='UI.closeModal()'>Anuluj</button>";
+    html+="<button class='btn mt10' data-onclick='UI.closeModal()'>Anuluj</button>";
     UI.openModal(html);
   },
 
@@ -786,9 +786,9 @@ const UI={
     }
 
     let html="<h3>Wybór zawodnika — bieg "+getHeatLabel(h)+"</h3>";
-    if(!opts.length) html+="<p style='text-align:center;color:var(--text-muted)'>Brak dostępnych zawodników.</p>";
+    if(!opts.length) html+="<p class='tac muted' >Brak dostępnych zawodników.</p>";
     else html+=opts.map(n=>"<button class='btn' data-onclick='UI.setOpenRider("+heatN+","+slotIdx+","+n+")'>"+n+" — "+escq(c.mapping[n]||"?")+"</button>").join("");
-    html+="<button class='btn' style='margin-top:10px' data-onclick='UI.closeModal()'>Anuluj</button>";
+    html+="<button class='btn mt10' data-onclick='UI.closeModal()'>Anuluj</button>";
     UI.openModal(html);
   },
 
@@ -805,11 +805,11 @@ const UI={
     const e=h.entries[slotIdx];
     let html="<h3>Wykluczenie — "+escq(c.mapping[e.rider]||"?")+"</h3>";
     if(e.mark){
-      html+="<p style='text-align:center;font-size:0.78rem;color:var(--text-muted);margin:0 0 10px'>Obecnie: <b>"+escq(e.mark)+"</b>"+(e.repl?" (zast. "+escq(c.mapping[e.repl]||"?")+")":"")+". Wybierz inny kod, aby go zmienić"+(SUB_CODES.includes(e.mark)?" (ten sam kod — zmiana zastępcy)":"")+".</p>";
+      html+="<p class='modal-sub' >Obecnie: <b>"+escq(e.mark)+"</b>"+(e.repl?" (zast. "+escq(c.mapping[e.repl]||"?")+")":"")+". Wybierz inny kod, aby go zmienić"+(SUB_CODES.includes(e.mark)?" (ten sam kod — zmiana zastępcy)":"")+".</p>";
     }
     html+=MARKS.map((m,mi)=>"<button class='btn small "+(e.mark===m?"primary":"")+"' style='margin:3px;width:auto' data-onclick='UI.setMarkIdx("+heatN+","+slotIdx+","+mi+")'>"+m+"</button>").join("");
     if(e.mark)html+="<div class='divider'></div><button class='btn danger' data-onclick='UI.setMark("+heatN+","+slotIdx+",null)'>Usuń wykluczenie</button>";
-    html+="<button class='btn' style='margin-top:10px' data-onclick='UI.closeModal()'>Anuluj</button>";
+    html+="<button class='btn mt10' data-onclick='UI.closeModal()'>Anuluj</button>";
     UI.openModal(html);
   },
   setMarkIdx(heatN,slotIdx,mi){UI.setMark(heatN,slotIdx,MARKS[mi]);},
@@ -831,7 +831,7 @@ const UI={
     if(!SUB_CODES.includes(mark)){UI.closeModal();return;}
 
     const pool=[17,18].filter(n=>c.mapping[n]&&!h.entries.some(x=>x.rider===n&&(!x.mark||x.replOf!==undefined&&x.replOf!==null)));
-    let html="<h3>Wybór zastępstwa</h3><p style='text-align:center'>Oznaczenie: <b>"+escq(mark)+"</b></p>";
+    let html="<h3>Wybór zastępstwa</h3><p class='tac' >Oznaczenie: <b>"+escq(mark)+"</b></p>";
     if(pool.length)html+=pool.map(n=>"<button class='btn' data-onclick='UI.setRepl("+heatN+","+slotIdx+","+n+")'>Nr "+n+" ("+escq(c.mapping[n])+")</button>").join("");
     html+="<button class='btn' data-onclick='UI.setRepl("+heatN+","+slotIdx+",null)'>Bez zastępstwa</button>";
     UI.openModal(html);
@@ -932,7 +932,7 @@ const UI={
     UI._timeHeatN=heatN;
     UI._timeMs=h.time?Math.round(parseFloat(h.time.replace(",","."))*1000):0;
     let html="<h3>Czas biegu "+getHeatLabel(h)+"</h3>";
-    html+="<p style='text-align:center;color:var(--text-muted);font-size:0.75rem;margin:0 0 10px'>Wpisz cyfry</p>";
+    html+="<p class='modal-sub' >Wpisz cyfry</p>";
     html+="<div class='timedisplay' id='timeVal'>"+fmtHeatTime(UI._timeMs)+"</div>";
     html+="<div class='numpad'>";
     for(let d=1;d<=9;d++)html+="<button class='btn' data-onclick='UI.timeDigit("+d+")'>"+d+"</button>";
@@ -940,7 +940,7 @@ const UI={
     html+="<button class='btn' data-onclick='UI.timeDigit(0)'>0</button>";
     html+="<button class='btn danger' data-onclick='UI.timeClear()'>C</button>";
     html+="</div>";
-    html+="<button class='btn primary' style='margin-top:14px' data-onclick='UI.saveHeatTime()'>Zapisz</button>";
+    html+="<button class='btn primary mt14' data-onclick='UI.saveHeatTime()'>Zapisz</button>";
     html+="<button class='btn' data-onclick='UI.closeModal()'>Anuluj</button>";
     UI.openModal(html);
     /* Klawiatura fizyczna działa równolegle do numpada na ekranie — te same funkcje. */
@@ -988,7 +988,7 @@ const UI={
     html+="<button class='btn primary' data-onclick='UI.addExtraHeat(2)'>2 zawodników</button>";
     html+="<button class='btn primary' data-onclick='UI.addExtraHeat(3)'>3 zawodników</button>";
     html+="<button class='btn primary' data-onclick='UI.addExtraHeat(4)'>4 zawodników</button>";
-    html+="<button class='btn' style='margin-top:10px' data-onclick='UI.closeModal()'>Anuluj</button>";
+    html+="<button class='btn mt10' data-onclick='UI.closeModal()'>Anuluj</button>";
     UI.openModal(html);
   },
 
@@ -1104,7 +1104,7 @@ UI.restorePrestart=function(id){
   const snap=DB.get(LS+".prestart."+id);
   if(!snap||!snap.comp||snap.comp.id!==id){UI.toast("Brak zapisanego stanu sprzed startu.");return;}
   const when=new Date(snap.savedAt).toLocaleString("pl-PL");
-  UI.confirm("Przywrócić stan zawodów sprzed startu ("+escq(when)+")?<br><small style='color:var(--text-muted)'>Wszystkie wyniki wpisane po starcie zostaną utracone.</small>",()=>{
+  UI.confirm("Przywrócić stan zawodów sprzed startu ("+escq(when)+")?<br><small class='muted' >Wszystkie wyniki wpisane po starcie zostaną utracone.</small>",()=>{
     if(!mutate(()=>{S.comps[id]=snap.comp;}))return;
     try{DB.set(DB.compKey(id),snap.comp);}catch(e){}
     store.remove(LS+".prestart."+id);
@@ -1116,7 +1116,7 @@ UI.openComp=function(id){S.current=id;S.settings.lastComp=id;persist();
   UI.screen(c.league?"match":(c.quad?"quad":(c.pairs?"pairs":(c.launched?"points":"lineup"))));};
 UI.delComp=function(id){
   const c=S.comps[id];const nm=c?escq(c.name||("Zawody "+c.format+"-biegowe")):"";
-  UI.confirm("Usunąć zawody <b>"+nm+"</b>?<br><small style='color:var(--text-muted)'>Tej operacji nie można cofnąć.</small>",()=>{
+  UI.confirm("Usunąć zawody <b>"+nm+"</b>?<br><small class='muted' >Tej operacji nie można cofnąć.</small>",()=>{
     /* Transakcyjnie: mutate() cofnie zarówno stan w RAM, jak i (dzięki rollbackowi
        w persist) zapis w storage — przy błędzie nic nie zostaje usunięte. */
     if(!mutate(()=>{
@@ -1241,7 +1241,7 @@ function renderPoints(){
     html+="<td class='plc"+(tieSet.has(n)?" tie":"")+((plcNum>=1&&plcNum<=3)?" top"+plcNum:"")+"' data-rider='"+n+"'"+(tieSet.has(n)?" role='button' tabindex='0' aria-label='Miejsce "+escq(plcTxt)+" — rozstrzygnij remis'":"")+">"+escq(plcTxt)+"</td>";
     heats.forEach(h=>{
       const gi=h.entries.findIndex(e=>e.rider===n||e.repl===n);
-      let cell="<span class='cell' style='color:var(--text-muted)'>·</span>";
+      let cell="<span class='cell muted' >·</span>";
       if(gi>=0){
         const gate=h.entries[gi].gate;const cls="m"+(GATES.includes(gate)?gate:"A");
         if(h.confirmed){
@@ -1284,13 +1284,13 @@ function riderPicker(opts){
   const names=rpSorted(opts.names);
   let html="<h3>"+escq(opts.title)+"</h3>";
   if(!names.length){
-    html+="<p style='text-align:center;color:var(--text-muted)'>Brak zawodników do wyboru.</p>";
+    html+="<p class='tac muted' >Brak zawodników do wyboru.</p>";
   }else{
     const letters=[];names.forEach(n=>{const l=rpLetter(n);if(!letters.includes(l))letters.push(l);});
     const clubOf=n=>{let lg="",nat="";S.teams.forEach(t=>{if(t.riders.includes(n)){if(teamIsNat(t)){if(!nat)nat=t.name;}else if(!lg)lg=t.name;}});return lg||nat;};
     html+="<label for='riderSearch' class='sr-label'>Szukaj zawodnika</label><input type='text' id='riderSearch' placeholder='Szukaj zawodnika…' autocomplete='off' style='margin-bottom:10px'>";
     html+="<div class='rp-wrap'><div class='rp-list' id='rpList'>"+
-      names.map((n,i)=>{const cl=clubOf(n);return "<button class='btn rp-btn' style='text-transform:none' data-i='"+i+"' data-l='"+escq(rpLetter(n))+"' data-s='"+escq(rpNorm(n))+"'>"+
+      names.map((n,i)=>{const cl=clubOf(n);return "<button class='btn rp-btn tn' data-i='"+i+"' data-l='"+escq(rpLetter(n))+"' data-s='"+escq(rpNorm(n))+"'>"+
         "<span class='rp-nm'>"+escq(n)+"</span>"+
         (cl?"<span class='rp-sub'>"+escq(cl)+"</span>":"")+"</button>";}).join("")+
       "</div><div class='rp-index' id='rpIndex'>"+
@@ -1298,8 +1298,8 @@ function riderPicker(opts){
       "</div></div>";
     html+="<p id='riderPickEmpty' style='display:none;text-align:center;color:var(--text-muted);margin:8px 0'>Brak wyników.</p>";
   }
-  if(opts.clear)html+="<button class='btn danger' id='rpClear' style='margin-top:10px'>"+escq(opts.clear.label)+"</button>";
-  html+="<button class='btn' style='margin-top:10px' data-onclick='UI.closeModal()'>Anuluj</button>";
+  if(opts.clear)html+="<button class='btn danger mt10' id='rpClear' >"+escq(opts.clear.label)+"</button>";
+  html+="<button class='btn mt10' data-onclick='UI.closeModal()'>Anuluj</button>";
   UI.openModal(html);
   const md=$("modal");
   md.querySelectorAll("#rpList [data-i]").forEach(b=>b.onclick=()=>opts.onPick(names[+b.dataset.i]));
@@ -1539,8 +1539,8 @@ function heatCardHtml(c,h,firstOpen){
       html+="<button class='iconbtn sm' title='Edytuj' data-onclick='UI.editHeat("+h.n+")'>"+ICON_EDIT+"</button>";
       html+="<button class='iconbtn sm' title='Reset biegu' data-onclick='UI.resetHeat("+h.n+")'>"+ICON_RESET+"</button>";
     }
-    else if(active)html+="<button class='btn small primary' style='margin:0' data-onclick='UI.confirmHeat("+h.n+")'>✔ Zatwierdź</button>";
-    else html+="<span style='color:var(--text-muted);font-size:0.8rem'>"+ICON_LOCK_SM+"Zablokowany</span>";
+    else if(active)html+="<button class='btn small primary m0' data-onclick='UI.confirmHeat("+h.n+")'>✔ Zatwierdź</button>";
+    else html+="<span class='muted fs08' >"+ICON_LOCK_SM+"Zablokowany</span>";
     html+="</div></div><div class='hrows'>";
     const rowOf=(e,r,extraCls,inner)=>"<div class='rcard "+(extraCls||"")+"' style='border-left:4px solid "+GATE_COLOR[e.gate]+"'>"+inner+"</div>";
     if(h.confirmed){
@@ -1576,7 +1576,7 @@ function heatCardHtml(c,h,firstOpen){
           const upDis=(pos===1)?"disabled":"";
           const downDis=(pos===finsCount)?"disabled":"";
           const canReassign=(h.n>20||h.extra)&&!isSub;
-          const subNote=isSub?"<small style='color:var(--text-muted)'> (za "+escq(c.mapping[h.entries[e.replOf].rider]||"?")+")</small>":"";
+          const subNote=isSub?"<small class='muted' > (za "+escq(c.mapping[h.entries[e.replOf].rider]||"?")+")</small>":"";
           const nameAttrs=canReassign?" style='cursor:pointer;text-decoration:underline dotted' title='Zmień zawodnika' data-onclick='UI.pickOpenRider("+h.n+","+ei+")'":"";
           html+="<div class='rcard' data-heat='"+h.n+"' data-slot='"+ei+"' data-pos='"+(pos-1)+"' style='border-left:4px solid "+col+"'>"+
             ""+
@@ -1704,7 +1704,7 @@ function nationalOfRider(name){
 UI.openRoster=function(series){S.uiSeries=series;UI.screen("riders");};
 UI.addRosterRider=function(){
   const series=S.uiSeries;
-  UI.openModal("<h3>Dodaj zawodnika</h3><input type='text' id='nr' placeholder='Imię i Nazwisko' style='width:100%;margin-bottom:12px'>" + lgCatToggleHtml() + "<button class='btn primary' id='ok'>Dodaj</button><button class='btn' data-onclick='UI.closeModal()'>Anuluj</button>");
+  UI.openModal("<h3>Dodaj zawodnika</h3><input class='wfull' type='text' id='nr' placeholder='Imię i Nazwisko' >" + lgCatToggleHtml() + "<button class='btn primary' id='ok'>Dodaj</button><button class='btn' data-onclick='UI.closeModal()'>Anuluj</button>");
   const isJr=lgBindCatToggle();
   $("ok").onclick=()=>{
     const v=normName(cleanText($("nr").value,100));if(!v)return;
@@ -1740,7 +1740,7 @@ function teamIsNat(t){return !!(t&&t.national);}
 UI.openTeams=function(kind){TeamKind=kind==="national"?"national":"league";UI.screen("teams");};
 UI.addTeam=function(fromLeague){
   const nat=TeamKind==="national"&&!fromLeague;
-  UI.openModal("<h3>Dodaj drużynę"+(nat?" narodową":"")+"</h3>"+(nat?"":"<p style='text-align:center;font-size:0.78rem;color:var(--text-muted);margin:0 0 10px'>Do nowej drużyny automatycznie zostanie dopisany <b>Zawodnik zastępowany</b> (ZZ).</p>")+"<label for='tn' class='sr-label'>Nazwa drużyny</label><input type='text' id='tn' placeholder='Nazwa drużyny' style='width:100%;margin-bottom:12px'><button class='btn primary' id='ok'>Dodaj</button><button class='btn' data-onclick='UI.closeModal()'>Anuluj</button>");
+  UI.openModal("<h3>Dodaj drużynę"+(nat?" narodową":"")+"</h3>"+(nat?"":"<p class='modal-sub' >Do nowej drużyny automatycznie zostanie dopisany <b>Zawodnik zastępowany</b> (ZZ).</p>")+"<label for='tn' class='sr-label'>Nazwa drużyny</label><input class='wfull' type='text' id='tn' placeholder='Nazwa drużyny' ><button class='btn primary' id='ok'>Dodaj</button><button class='btn' data-onclick='UI.closeModal()'>Anuluj</button>");
   $("ok").onclick=()=>{
     const v=cleanText($("tn").value,100);if(!v)return;
     if(S.teams.some(t=>t.name===v&&teamIsNat(t)===nat)){UI.toast("❌ Taka drużyna już istnieje.");return;}
@@ -1757,7 +1757,7 @@ UI.teamDetailBack=function(){
 };
 UI.editTeam=function(idx){
   const old=S.teams[idx].name;
-  UI.openModal("<h3>Edycja drużyny</h3><input type='text' id='tn' value='"+escq(old)+"' style='width:100%;margin-bottom:12px'><button class='btn primary' id='ok'>Zapisz</button><div class='divider'></div><button class='btn danger' id='del'>Usuń</button><button class='btn' data-onclick='UI.closeModal()'>Anuluj</button>");
+  UI.openModal("<h3>Edycja drużyny</h3><input class='wfull' type='text' id='tn' value='"+escq(old)+"' ><button class='btn primary' id='ok'>Zapisz</button><div class='divider'></div><button class='btn danger' id='del'>Usuń</button><button class='btn' data-onclick='UI.closeModal()'>Anuluj</button>");
   const refresh=()=>{
     if(LgFromLeague&&LgW){LgFromLeague=false;UI.screen("lgTeam");}
     else if($("teamDetail").classList.contains("on"))renderTeamDetail();
@@ -1771,7 +1771,7 @@ UI.editTeam=function(idx){
   };
   $("del").onclick=()=>{
     UI.closeModal();
-    UI.confirm("Usunąć drużynę <b>"+escq(old)+"</b>?<br><small style='color:var(--text-muted)'>Zawodnicy zostaną w bazie; zapisane mecze się nie zmienią.</small>",()=>{
+    UI.confirm("Usunąć drużynę <b>"+escq(old)+"</b>?<br><small class='muted' >Zawodnicy zostaną w bazie; zapisane mecze się nie zmienią.</small>",()=>{
       mutate(()=>{S.teams.splice(idx,1);});refresh();
     });
   };
@@ -1819,15 +1819,15 @@ function renderTeamDetail(){
 }
 UI.removeTeamRider=function(name){
   const t=S.teams[S.uiTeam];if(!t||!t.riders.includes(name))return;
-  UI.confirm("Usunąć <b>"+escq(name)+"</b> z drużyny <b>"+escq(t.name)+"</b>?<br><small style='color:var(--text-muted)'>Zawodnik zostaje we wspólnej bazie.</small>",()=>{
+  UI.confirm("Usunąć <b>"+escq(name)+"</b> z drużyny <b>"+escq(t.name)+"</b>?<br><small class='muted' >Zawodnik zostaje we wspólnej bazie.</small>",()=>{
     mutate(()=>{t.riders=t.riders.filter(n=>n!==name);});
     renderTeamDetail();
   });
 };
 UI.addTeamRider=function(){
   const t=S.teams[S.uiTeam];if(!t)return;
-  UI.openModal("<h3>Dodaj zawodnika</h3><p style='text-align:center;font-size:0.78rem;color:var(--text-muted);margin:0 0 10px'>Drużyna: <b>"+escq(t.name)+"</b> — zawodnik trafi też do wspólnej bazy. Kategorię ustaw przyciskami poniżej: S (senior) lub J (junior)."+(teamIsNat(t)?" W zawodach par podział nie ma znaczenia, ale kategoria obowiązuje w całej bazie (np. w lidze).":"")+"</p>"+
-    "<label for='tnr' class='sr-label'>Imię i nazwisko</label><input type='text' id='tnr' placeholder='Imię i Nazwisko' style='width:100%;margin-bottom:12px'>"+lgCatToggleHtml()+
+  UI.openModal("<h3>Dodaj zawodnika</h3><p class='modal-sub' >Drużyna: <b>"+escq(t.name)+"</b> — zawodnik trafi też do wspólnej bazy. Kategorię ustaw przyciskami poniżej: S (senior) lub J (junior)."+(teamIsNat(t)?" W zawodach par podział nie ma znaczenia, ale kategoria obowiązuje w całej bazie (np. w lidze).":"")+"</p>"+
+    "<label for='tnr' class='sr-label'>Imię i nazwisko</label><input class='wfull' type='text' id='tnr' placeholder='Imię i Nazwisko' >"+lgCatToggleHtml()+
     "<button class='btn primary' id='ok'>Dodaj</button><button class='btn' data-onclick='UI.closeModal()'>Anuluj</button>");
   const isJr=lgBindCatToggle();
   $("ok").onclick=()=>{
@@ -1909,14 +1909,14 @@ function renderLgLineup(){
       return true;
     });
     html+="<div class='lg-lineuprow'><span class='no'>"+n+"</span>"+
-      "<select style='flex:1' "+(cur?"disabled":"")+" data-onchange='UI.lgSetLineup("+n+",this.value)'>"+
+      "<select class='grow'  "+(cur?"disabled":"")+" data-onchange='UI.lgSetLineup("+n+",this.value)'>"+
       "<option value='-1'>Brak zawodnika</option>"+
       rpSorted(pool).map(name=>"<option value='"+all.indexOf(name)+"'"+(cur===name?" selected":"")+">"+escq(name)+"</option>").join("")+
       "</select>"+
       (cur?"<button class='btn small danger' title='Zdejmij zawodnika z pozycji "+n+"' data-onclick='UI.lgClearLineup("+n+")'>X</button>":"")+
       "</div>";
   });
-  html+="<div class='lg-hints' style='margin-top:8px'>"+
+  html+="<div class='lg-hints mt8' >"+
     "<div>Jeżeli drużyna będzie korzystać z zastępstwa zawodnika (ZZ), umieść w składzie pozycję „Zawodnik zastępowany” na wybranym numerze.</div>"+
     "<div>Numery 6–7 / 14–15 mogą zajmować wyłącznie juniorzy.</div></div>";
   $("lgLineupList").innerHTML=html;
@@ -2242,7 +2242,7 @@ UI.lgPromptZZ=function(heatIdx,slotIdx,teamKey,cands,rt){
         cands.forEach(n=>{
           const rec=us[n]||{starts:0,usedRT:false,usedZZ:false};
           const left=5+(rec.usedRT?1:0)+1-rec.starts;
-          html+="<button class='btn' style='text-transform:none' data-zz='"+n+"' data-t='ZZ'>"+escq(lgRiderName(n))+" <small style='opacity:0.7'>(pozostałe starty: "+left+")</small></button>";
+          html+="<button class='btn tn' data-zz='"+n+"' data-t='ZZ'>"+escq(lgRiderName(n))+" <small class='op7' >(pozostałe starty: "+left+")</small></button>";
         });
       }
       if(rt.length){
@@ -2250,13 +2250,13 @@ UI.lgPromptZZ=function(heatIdx,slotIdx,teamKey,cands,rt){
         rt.forEach(n=>{
           const rec=us[n]||{starts:0,usedRT:false,usedZZ:false};
           const left=5+(rec.usedZZ?1:0)-rec.starts;
-          html+="<button class='btn' style='text-transform:none' data-zz='"+n+"' data-t='RT'>"+escq(lgRiderName(n))+" <small style='opacity:0.7'>(pozostałe starty: "+left+""+")</small></button>";
+          html+="<button class='btn tn' data-zz='"+n+"' data-t='RT'>"+escq(lgRiderName(n))+" <small class='op7' >(pozostałe starty: "+left+""+")</small></button>";
         });
       }
       /* „Anuluj” zamyka okno bez wyboru: bieg pozostaje nieobsadzony pod tym numerem,
          a zatwierdzenie biegu z ZZ bez zastępstwa nadal blokuje lgConfirmHeat (toast).
          Prompt nie wyskoczy ponownie sam (lgZZAsked już odhaczone). */
-      html+="<button class='btn' style='margin-top:10px' data-onclick='UI.closeModal()'>Anuluj</button>";
+      html+="<button class='btn mt10' data-onclick='UI.closeModal()'>Anuluj</button>";
       UI.openModal(html,true);
       $("modal").querySelectorAll("[data-zz]").forEach(b=>b.onclick=()=>UI.lgPickZZ(heatIdx,slotIdx,teamKey,+b.dataset.zz,b.dataset.t));
     });
@@ -2409,7 +2409,7 @@ UI.lgNominateShow=function(){
       :"")+
     (LgNom.sel.length===LgNom.need
       ?"<button class='btn primary' data-onclick='UI.lgNominateNext()'>Dalej &#10132;</button>"
-      :"<button class='btn' disabled style='opacity:0.4'>Dalej &#10132;</button>")+
+      :"<button class='btn op4' disabled >Dalej &#10132;</button>")+
     "<button class='btn danger' data-onclick='UI.lgNominateCancel()'>Anuluj</button>"+
     "</div>";
   /* Okno nominacji jest ZABLOKOWANE (locked): nie zamknie go kliknięcie w tło
@@ -2477,7 +2477,7 @@ UI.lgRenominate=function(){
   const h14=m.heats[13],h15=m.heats[14];
   if(!m.heats.slice(0,13).every(h=>h.confirmed)){UI.toast("Nominacje są dostępne po zatwierdzeniu biegów 1–13.");return;}
   if(h14.confirmed||h15.confirmed){UI.toast("Najpierw zresetuj bieg 14 i 15 — nominacje można zmienić tylko przed ich zatwierdzeniem.");return;}
-  UI.confirm("Ponownie wybrać nominowanych zawodników do biegów 14 i 15?<br><small style='color:var(--text-muted)'>Obecne obsady tych biegów zostaną wyczyszczone.</small>",()=>{
+  UI.confirm("Ponownie wybrać nominowanych zawodników do biegów 14 i 15?<br><small class='muted' >Obecne obsady tych biegów zostaną wyczyszczone.</small>",()=>{
     const preMatch=JSON.stringify(m); /* stan sprzed czyszczenia — rollback dla „Anuluj” */
     if(!mutate(()=>{
       delete m.nom;
@@ -2644,8 +2644,8 @@ UI.lgReservePrompt=function(heatIdx,slotIdx){
   if(!rzOk&&!rtOk){lgRenderHeatOnly(heatIdx);return;}
   const btn=(type,ok,txt)=>ok
     ?"<button class='btn primary' data-onclick='UI.lgReservePick("+heatIdx+","+slotIdx+",\""+type+"\")'>"+txt+"</button>"
-    :"<button class='btn' disabled style='opacity:0.4'>"+txt+"</button>";
-  UI.openModal("<h3>Rezerwa?</h3><p style='text-align:center;font-size:0.78rem;color:var(--text-muted);margin:0 0 10px'>Bieg "+h.n+" — symbol <b>"+escq(s.excl)+"</b>. Czy przewidujesz rezerwę?</p>"+
+    :"<button class='btn op4' disabled >"+txt+"</button>";
+  UI.openModal("<h3>Rezerwa?</h3><p class='modal-sub' >Bieg "+h.n+" — symbol <b>"+escq(s.excl)+"</b>. Czy przewidujesz rezerwę?</p>"+
     btn("RZ",rzOk,"RZ — rezerwa zwykła")+
     btn("RT",rtOk,"RT — rezerwa taktyczna")+
     "<button class='btn' data-onclick='UI.closeModal()'>Bez rezerwy</button>");
@@ -2659,11 +2659,11 @@ UI.lgReservePick=function(heatIdx,slotIdx,type){
   const us=lgUsage(m);
   const cands=lgEligible(teamKey,exclNum,type,heatIdx);
   if(!cands.length){UI.toast("Brak dostępnych zawodników na "+type+".");return;}
-  let html="<h3>Wybierz zawodnika ("+type+")</h3><p style='text-align:center;font-size:0.78rem;color:var(--text-muted);margin:0 0 10px'>Kto wjedzie w biegu "+h.n+"?</p>";
+  let html="<h3>Wybierz zawodnika ("+type+")</h3><p class='modal-sub' >Kto wjedzie w biegu "+h.n+"?</p>";
   cands.forEach(n=>{
     const rec=us[n]||{starts:0,usedRT:false,usedZZ:false};
     const left=5+(rec.usedRT?1:0)+(rec.usedZZ?1:0)-rec.starts;
-    html+="<button class='btn' style='text-transform:none' data-onclick='UI.lgPickSub("+heatIdx+","+slotIdx+",\""+type+"\","+n+")'>"+escq(lgRiderName(n))+" <small style='opacity:0.7'>(pozostałe starty: "+left+")</small></button>";
+    html+="<button class='btn tn' data-onclick='UI.lgPickSub("+heatIdx+","+slotIdx+",\""+type+"\","+n+")'>"+escq(lgRiderName(n))+" <small class='op7' >(pozostałe starty: "+left+")</small></button>";
   });
   html+="<button class='btn' data-onclick='UI.closeModal()'>Anuluj</button>";
   UI.openModal(html);
@@ -2687,9 +2687,9 @@ UI.lgNomSlotOpen=function(heatIdx,slotIdx){
   const tk=lgTeamOfHelmet(s.helmet);
   const KASK={C:"czerwonym",N:"niebieskim",B:"białym","Ż":"żółtym"};
   let html="<h3>Bieg "+h.n+" — kask "+KASK[s.helmet]+"</h3>"+
-    "<p style='text-align:center;font-size:0.78rem;color:var(--text-muted);margin:0 0 10px'>Kto pojedzie w tym kasku? Drugi zawodnik drużyny dostanie pozostały kask.</p>";
+    "<p class='modal-sub' >Kto pojedzie w tym kasku? Drugi zawodnik drużyny dostanie pozostały kask.</p>";
   lgNomPool(heatIdx,tk).forEach(n=>{
-    html+="<button class='btn' style='text-transform:none' data-onclick='UI.lgPickNominated("+heatIdx+","+slotIdx+","+n+")'>"+n+" — "+escq(lgRiderName(n))+"</button>";
+    html+="<button class='btn tn' data-onclick='UI.lgPickNominated("+heatIdx+","+slotIdx+","+n+")'>"+n+" — "+escq(lgRiderName(n))+"</button>";
   });
   html+="<button class='btn' data-onclick='UI.closeModal()'>Anuluj</button>";
   UI.openModal(html);
@@ -2737,13 +2737,13 @@ UI.lgEditTime=function(heatIdx){
   const h=lgm().heats[heatIdx];
   LgTime={heatIdx,ms:h.time?Math.round(parseFloat(h.time.replace(",","."))*1000):0};
   let html="<h3>Czas biegu "+h.n+"</h3>"+
-    "<p style='text-align:center;color:var(--text-muted);font-size:0.75rem;margin:0 0 10px'>Wpisz cyfry</p>"+
+    "<p class='modal-sub' >Wpisz cyfry</p>"+
     "<div class='timedisplay' id='lgTimeVal'>"+fmtHeatTime(LgTime.ms)+"</div><div class='numpad'>";
   for(let d=1;d<=9;d++)html+="<button class='btn' data-onclick='UI.lgTimeDigit("+d+")'>"+d+"</button>";
   html+="<button class='btn secondary' data-onclick='UI.lgTimeBackspace()'>&#9003;</button>"+
     "<button class='btn' data-onclick='UI.lgTimeDigit(0)'>0</button>"+
     "<button class='btn danger' data-onclick='UI.lgTimeClear()'>C</button></div>"+
-    "<button class='btn primary' style='margin-top:14px' data-onclick='UI.lgTimeSave()'>Zapisz</button>"+
+    "<button class='btn primary mt14' data-onclick='UI.lgTimeSave()'>Zapisz</button>"+
     "<button class='btn' data-onclick='UI.closeModal()'>Anuluj</button>";
   UI.openModal(html);
   UI._timeKeyHandler=ev=>{
@@ -2792,7 +2792,7 @@ UI.lgView=function(v){
   }else window.scrollTo(0,0);
 };
 
-UI.lgScrollToNext=function(){ /* (nieużywane — zastąpione przez UI.lgView) */
+UI.lgScrollToNext=function(){
   const m=lgm();if(!m)return;
   const i=lgFirstOpenIdx(m);
   if(i<0){UI.toast("Wszystkie biegi zostały zatwierdzone.");return;}
@@ -2801,12 +2801,12 @@ UI.lgScrollToNext=function(){ /* (nieużywane — zastąpione przez UI.lgView) *
 };
 UI.leaveMatch=function(){
   const c=cur();
-  let msg="Na pewno wrócić do ekranu głównego?<br><small style='color:var(--text-muted)'>Bieżący stan meczu zostanie automatycznie zapisany.</small>";
+  let msg="Na pewno wrócić do ekranu głównego?<br><small class='muted' >Bieżący stan meczu zostanie automatycznie zapisany.</small>";
   if(c&&c.league&&c.match){
     const open=c.match.heats.filter(h=>!h.confirmed).length;
     const done=c.match.heats.filter(h=>h.confirmed).length;
     if(done>0&&open>0)
-      msg="<b style='color:var(--warn)'>⚠ Uwaga: mecz w toku — "+open+" niezatwierdzonych biegów.</b><br><small style='color:var(--text-muted)'>Stan zostanie zapisany i można do niego wrócić z ekranu głównego.</small>";
+      msg="<b class='warnc' >⚠ Uwaga: mecz w toku — "+open+" niezatwierdzonych biegów.</b><br><small class='muted' >Stan zostanie zapisany i można do niego wrócić z ekranu głównego.</small>";
   }
   UI.confirm(msg,()=>{UI.screen("home");});
 };
@@ -2867,7 +2867,7 @@ function lgScorebarHtml(){
   const sc=lgCumulative(c.match,15);
   const tv=LgView==="teams";
   const sbHs=c.match.heats,sbDone=sbHs.filter(h=>h.confirmed).length,sbTot=sbHs.length;
-  return "<div class='lg-scorebar-inner'><div class='lg-sbrow' style='align-items:center'>"+
+  return "<div class='lg-scorebar-inner'><div class='lg-sbrow aic' >"+
     fbtn("","Ekran główny","UI.leaveMatch()","home")+
     fbtn(tv?"active":"","Składy","UI.lgView(\"teams\")","teams")+
     fbtn(tv?"":"active","Wyścigi","UI.lgView(\"heats\")","flag")+
@@ -2886,7 +2886,7 @@ UI.lgSortToggle=function(){
 };
 UI.lgResetMatch=function(){
   const m=lgm();if(!m)return;
-  UI.confirm("Zresetować <b>całe zawody</b>?<br><small style='color:var(--text-muted)'>Wszystkie wyniki biegów, wykluczenia i zmiany zostaną przywrócone do stanu początkowego. Tej operacji nie można cofnąć.</small>",()=>{
+  UI.confirm("Zresetować <b>całe zawody</b>?<br><small class='muted' >Wszystkie wyniki biegów, wykluczenia i zmiany zostaną przywrócone do stanu początkowego. Tej operacji nie można cofnąć.</small>",()=>{
     if(!mutate(()=>{
       const a=LG_SETS[m.set1_13],b=LG_SETS[m.set14_15];
       m.heats.forEach((h,i)=>{
@@ -2949,7 +2949,7 @@ function lgHeatHtml(heatIdx){
     let nameHtml,posHtml="",btns="";
     if(slot.num==null){
       if(active||pre){
-        nameHtml="<span class='name' style='flex:1'><button class='btn secondary small' style='margin:0;text-transform:none' data-onclick='UI.lgNomSlotOpen("+heatIdx+","+slotIdx+")'>Wybierz zawodnika…</button></span>";
+        nameHtml="<span class='name grow' ><button class='btn secondary small' style='margin:0;text-transform:none' data-onclick='UI.lgNomSlotOpen("+heatIdx+","+slotIdx+")'>Wybierz zawodnika…</button></span>";
       }else{
         nameHtml="<span class='name' style='flex:1;color:var(--text-muted)'>do obsadzenia (nominowany)</span>";
       }
@@ -2986,9 +2986,9 @@ function lgHeatHtml(heatIdx){
       ?"<button class='iconbtn sm' title='Edytuj bieg' data-onclick='UI.lgEditHeat("+heatIdx+")'>"+ICON_EDIT+"</button>"+
        "<button class='iconbtn sm' title='Reset biegu' data-onclick='UI.lgResetHeat("+heatIdx+")'>"+ICON_RESET+"</button>"
       :active
-      ?"<button class='btn small primary' style='margin:0' data-onclick='UI.lgConfirmHeat("+heatIdx+")'>&#10004; Zatwierdź</button>"+
+      ?"<button class='btn small primary m0' data-onclick='UI.lgConfirmHeat("+heatIdx+")'>&#10004; Zatwierdź</button>"+
        "<button class='iconbtn sm' title='Reset biegu' data-onclick='UI.lgResetHeat("+heatIdx+")'>"+ICON_RESET+"</button>"
-      :"<span style='color:var(--text-muted);font-size:0.8rem'>"+ICON_LOCK_SM+"Zablokowany</span>")+
+      :"<span class='muted fs08' >"+ICON_LOCK_SM+"Zablokowany</span>")+
     "</div>";
   return extraBar+"<div id='lgheat-"+h.n+"' class='heat"+(h.confirmed?" done":"")+(active?" active":"")+(dim?" dim":"")+"'>"+
     "<div class='heathead'><span class='heatnum'>BIEG "+h.n+(h.time?"<span class='heattime'>"+escq(h.time)+"</span>":"")+"</span>"+
@@ -3196,7 +3196,7 @@ function renderPmSetup(){
     const cu=w.slots[i];
     const pool=S.teams.map((t,ti)=>({t,ti})).filter(o=>inKind(o.t)&&(o.ti===cu||!taken.has(o.ti)));
     html+="<div class='lg-lineuprow'><span class='no'>"+pmLetter(i)+"</span>"+
-      "<select style='flex:1' "+(cu!==null?"disabled":"")+" data-onchange='UI.pmSetTeam("+i+",this.value)'>"+
+      "<select class='grow'  "+(cu!==null?"disabled":"")+" data-onchange='UI.pmSetTeam("+i+",this.value)'>"+
       "<option value='-1'>Wybierz drużynę</option>"+
       pool.map(o=>"<option value='"+o.ti+"'"+(cu===o.ti?" selected":"")+">"+escq(o.t.name)+"</option>").join("")+"</select>"+
       (cu!==null?"<button class='btn small danger' title='Zdejmij drużynę z pozycji "+pmLetter(i)+"' data-onclick='UI.pmClearTeam("+i+")'>X</button>":"")+"</div>";
@@ -3247,12 +3247,12 @@ function renderPmLineup(){
     const cu=ro[k];
     const pool=rpSorted(team.riders.filter(n=>n!==LG_ZZ_NAME&&(n===cu||!ro.includes(n)))); /* wg nazwiska */
     html+="<div class='lg-lineuprow'><span class='no'>"+lbl+"</span>"+
-      "<select style='flex:1' "+(cu?"disabled":"")+" data-onchange='UI.pmSetRider("+k+",this.value)'>"+
+      "<select class='grow'  "+(cu?"disabled":"")+" data-onchange='UI.pmSetRider("+k+",this.value)'>"+
       "<option value='-1'>Brak zawodnika</option>"+
       pool.map(n=>"<option value='"+team.riders.indexOf(n)+"'"+(cu===n?" selected":"")+">"+escq(n)+"</option>").join("")+"</select>"+
       (cu?"<button class='btn small danger' title='Zdejmij zawodnika' data-onclick='UI.pmClearRider("+k+")'>X</button>":"")+"</div>";
   });
-  html+="<div class='lg-hints' style='margin-top:8px'><div>Drużyna "+(i+1)+" z "+w.n+". Numery 1 i 2 jadą w biegach, R (rezerwa) może zastąpić dowolnego kolegę w dowolnym biegu.</div></div>";
+  html+="<div class='lg-hints mt8' ><div>Drużyna "+(i+1)+" z "+w.n+". Numery 1 i 2 jadą w biegach, R (rezerwa) może zastąpić dowolnego kolegę w dowolnym biegu.</div></div>";
   $("pmLineupBody").innerHTML=html;
 }
 UI.pmSetRider=function(k,val){
@@ -3279,7 +3279,7 @@ UI.pmLineupNext=function(){
 };
 UI.pmLaunch=function(){
   const w=PmW;if(!w)return;
-  UI.openModal("<h3>Nazwa zawodów</h3><input type='text' id='pmName' placeholder='np. Speedway of Nations w Toruniu' style='margin-bottom:12px'><button class='btn primary' id='pmNameOk'>Zapisz i rozpocznij</button><button class='btn' id='pmNameSkip'>Domyślna nazwa</button>");
+  UI.openModal("<h3>Nazwa zawodów</h3><input class='mb12' type='text' id='pmName' placeholder='np. Speedway of Nations w Toruniu' ><button class='btn primary' id='pmNameOk'>Zapisz i rozpocznij</button><button class='btn' id='pmNameSkip'>Domyślna nazwa</button>");
   const fin=v=>{
     const c=pmNewComp(w,cleanText(v,80)||("Pary — "+w.n+" drużyn"));
     if(!mutate(()=>{S.comps[c.id]=c;S.current=c.id;S.settings.lastComp=c.id;}))return;
@@ -3323,8 +3323,8 @@ UI.pmReservePrompt=function(hi,si){
   const c=pmc();if(!c)return;
   const h=c.pm.heats[hi],s=h.slots[si];
   if(!s.excl||!pmEligible(c,h,si).length)return;
-  UI.openModal("<h3>Rezerwa?</h3><p style='text-align:center;font-size:0.78rem;color:var(--text-muted);margin:0 0 10px'>Bieg "+escq(pmLabel(h))+" — symbol <b>"+escq(s.excl)+"</b>. Czy wjeżdża rezerwa?</p>"+
-    "<button class='btn primary' style='text-transform:none' data-onclick='UI.pmPickSub("+hi+","+si+")'>"+escq(pmName(c,s.t,2))+" (rezerwa)</button>"+
+  UI.openModal("<h3>Rezerwa?</h3><p class='modal-sub' >Bieg "+escq(pmLabel(h))+" — symbol <b>"+escq(s.excl)+"</b>. Czy wjeżdża rezerwa?</p>"+
+    "<button class='btn primary tn' data-onclick='UI.pmPickSub("+hi+","+si+")'>"+escq(pmName(c,s.t,2))+" (rezerwa)</button>"+
     "<button class='btn' data-onclick='UI.closeModal()'>Bez rezerwy</button>");
 };
 UI.pmPickSub=function(hi,si){
@@ -3402,7 +3402,7 @@ UI.pmResetHeat=function(hi){
 };
 UI.pmResetAll=function(){
   const c=pmc();if(!c)return;
-  UI.confirm("Zresetować <b>całe zawody</b>?<br><small style='color:var(--text-muted)'>Wszystkie wyniki, wykluczenia, zastępstwa i biegi dodatkowe zostaną usunięte. Tej operacji nie można cofnąć.</small>",()=>{
+  UI.confirm("Zresetować <b>całe zawody</b>?<br><small class='muted' >Wszystkie wyniki, wykluczenia, zastępstwa i biegi dodatkowe zostaną usunięte. Tej operacji nie można cofnąć.</small>",()=>{
     if(!mutate(()=>{c.pm.heats=pmBuildHeats(pmN(c),c.cfg.finals);c.pm.manual=c.pm.teams.map((_,i)=>i);}))return;
     pmRender();
   });
@@ -3427,13 +3427,13 @@ UI.pmEditTime=function(hi){
   const h=c.pm.heats[hi];
   LgTime={heatIdx:hi,ms:h.time?Math.round(parseFloat(h.time.replace(",","."))*1000):0};
   let html="<h3>Czas biegu "+escq(pmLabel(h))+"</h3>"+
-    "<p style='text-align:center;color:var(--text-muted);font-size:0.75rem;margin:0 0 10px'>Wpisz cyfry</p>"+
+    "<p class='modal-sub' >Wpisz cyfry</p>"+
     "<div class='timedisplay' id='lgTimeVal'>"+fmtHeatTime(LgTime.ms)+"</div><div class='numpad'>";
   for(let d=1;d<=9;d++)html+="<button class='btn' data-onclick='UI.lgTimeDigit("+d+")'>"+d+"</button>";
   html+="<button class='btn secondary' data-onclick='UI.lgTimeBackspace()'>&#9003;</button>"+
     "<button class='btn' data-onclick='UI.lgTimeDigit(0)'>0</button>"+
     "<button class='btn danger' data-onclick='UI.lgTimeClear()'>C</button></div>"+
-    "<button class='btn primary' style='margin-top:14px' data-onclick='UI.pmTimeSave()'>Zapisz</button>"+
+    "<button class='btn primary mt14' data-onclick='UI.pmTimeSave()'>Zapisz</button>"+
     "<button class='btn' data-onclick='UI.closeModal()'>Anuluj</button>";
   UI.openModal(html);
   UI._timeKeyHandler=ev=>{
@@ -3459,13 +3459,13 @@ UI.pmPromptExtra=function(){
 function pmExtraModal(){
   const c=pmc();if(!c)return;
   const first=PmExtraFirst;
-  let html="<h3>Bieg dodatkowy</h3><p style='text-align:center;font-size:0.78rem;color:var(--text-muted);margin:0 0 10px'>"+
+  let html="<h3>Bieg dodatkowy</h3><p class='modal-sub' >"+
     (first==null?"Wybierz drużynę z polami A+C (czerwony, niebieski):":"Wybierz rywala (pola B+D — biały, żółty):")+"</p>";
   c.pm.teams.forEach((t,i)=>{
     if(i===first)return;
-    html+="<button class='btn' style='text-transform:none' data-onclick='UI.pmExtraPick("+i+")'>"+pmLetter(i)+" — "+escq(t.name)+"</button>";
+    html+="<button class='btn tn' data-onclick='UI.pmExtraPick("+i+")'>"+pmLetter(i)+" — "+escq(t.name)+"</button>";
   });
-  html+="<button class='btn' style='margin-top:10px' data-onclick='UI.closeModal()'>Anuluj</button>";
+  html+="<button class='btn mt10' data-onclick='UI.closeModal()'>Anuluj</button>";
   UI.openModal(html);
 }
 UI.pmExtraPick=function(i){
@@ -3512,11 +3512,11 @@ UI.pmScrollNext=function(){
 };
 UI.pmLeave=function(){
   const c=pmc();
-  let msg="Na pewno wrócić do ekranu głównego?<br><small style='color:var(--text-muted)'>Bieżący stan zawodów zostanie automatycznie zapisany.</small>";
+  let msg="Na pewno wrócić do ekranu głównego?<br><small class='muted' >Bieżący stan zawodów zostanie automatycznie zapisany.</small>";
   if(c){
     const hs=c.pm.heats.filter(h=>!h.extra);
     const open=hs.filter(h=>!h.confirmed).length,done=hs.filter(h=>h.confirmed).length;
-    if(done>0&&open>0)msg="<b style='color:var(--warn)'>⚠ Uwaga: zawody w toku — "+open+" niezatwierdzonych biegów.</b><br><small style='color:var(--text-muted)'>Stan zostanie zapisany i można do niego wrócić z ekranu głównego.</small>";
+    if(done>0&&open>0)msg="<b class='warnc' >⚠ Uwaga: zawody w toku — "+open+" niezatwierdzonych biegów.</b><br><small class='muted' >Stan zostanie zapisany i można do niego wrócić z ekranu głównego.</small>";
   }
   UI.confirm(msg,()=>{UI.screen("home");});
 };
@@ -3586,7 +3586,7 @@ function pmTeamsHtml(c){
     }
     return "<div class='lg-teamcard'><div class='lg-teamhead'><span class='pm-badge'>"+pmLetter(t)+"</span>"+
       "<div class='lg-tname'>"+escq(tm.name)+"</div>"+tie+
-      (started?"<span class='pm-place' style='margin-left:auto'>"+pl[t]+".</span>":"")+
+      (started?"<span class='pm-place mla' >"+pl[t]+".</span>":"")+
       "<div class='lg-tscore' style='"+(started?"margin-left:6px":"")+"'>"+(started?row.pts:"")+"</div></div>"+
       "<div class='tblwrap'><table class='lg-rt'><thead><tr>"+head+"</tr></thead><tbody>"+rows+"</tbody></table></div></div>";
   }).join("");
@@ -3622,7 +3622,7 @@ function pmHeatHtml(c,hi){
       const finPos=fins.indexOf(si);
       const pts=finPos>=0?P[Math.min(finPos,3)]:null;
       const mk=s.excl?("<span class='mk'>"+escq(s.excl)+"</span>"):(s.subType?"<span class='mk'>RZ</span>":"");
-      const nameHtml="<span class='name'>"+escq(pmName(c,s.t,s.ri))+mk+" <small style='color:var(--text-muted)'>· "+escq(c.pm.teams[s.t].name)+"</small></span>";
+      const nameHtml="<span class='name'>"+escq(pmName(c,s.t,s.ri))+mk+" <small class='muted' >· "+escq(c.pm.teams[s.t].name)+"</small></span>";
       let posHtml="";
       if(finPos>=0)posHtml=h.confirmed?("<span class='pos'>"+(finPos+1)+". — "+pts+((h.score&&h.score.bonusSlot===si)?"'":"")+" pkt.</span>"):("<span class='pos'>"+(finPos+1)+".</span>");
       let btns="";
@@ -3646,10 +3646,10 @@ function pmHeatHtml(c,hi){
       ?"<button class='iconbtn sm' title='Edytuj bieg' data-onclick='UI.pmEditHeat("+hi+")'>"+ICON_EDIT+"</button>"+
        "<button class='iconbtn sm' title='Reset biegu' data-onclick='UI.pmResetHeat("+hi+")'>"+ICON_RESET+"</button>"
       :active
-      ?(canSwap?"<button class='btn small secondary' style='margin:0' title='Zamień pary pól (A+C / B+D)' data-onclick='UI.pmSwapSides("+hi+")'>&#8644; Pola</button>":"")+
-       "<button class='btn small primary' style='margin:0' data-onclick='UI.pmConfirmHeat("+hi+")'>&#10004; Zatwierdź</button>"+
+      ?(canSwap?"<button class='btn small secondary m0' title='Zamień pary pól (A+C / B+D)' data-onclick='UI.pmSwapSides("+hi+")'>&#8644; Pola</button>":"")+
+       "<button class='btn small primary m0' data-onclick='UI.pmConfirmHeat("+hi+")'>&#10004; Zatwierdź</button>"+
        "<button class='iconbtn sm' title='Reset biegu' data-onclick='UI.pmResetHeat("+hi+")'>"+ICON_RESET+"</button>"
-      :"<span style='color:var(--text-muted);font-size:0.8rem'>"+ICON_LOCK_SM+(ready?"Zablokowany":"Oczekuje")+"</span>")+
+      :"<span class='muted fs08' >"+ICON_LOCK_SM+(ready?"Zablokowany":"Oczekuje")+"</span>")+
     (h.extra&&!h.confirmed?"<button class='iconbtn sm' title='Usuń bieg dodatkowy' data-onclick='UI.pmRemoveExtra("+hi+")'>"+ICON_X+"</button>":"")+
     "</div>";
   const scoreTxt=h.confirmed&&h.score?(h.score.a+":"+h.score.b):"–:–";
@@ -3665,7 +3665,7 @@ function pmMenuHtml(c,hi,si){
     html+="<div class='sublabel'>RZ: "+escq(pmName(c,s.t,s.ri))+" za "+escq(pmName(c,s.t,s.orig))+"</div>"+
       "<button class='btn small danger' data-onclick='UI.pmUndoSub("+hi+","+si+")'>Cofnij zastępstwo</button>";
   }else if(pmEligible(c,h,si).length){
-    html+="<div class='sublabel'>Rezerwa</div><button class='btn small primary' style='text-transform:none' data-onclick='UI.pmPickSub("+hi+","+si+")'>Zastąp: "+escq(pmName(c,s.t,2))+"</button>";
+    html+="<div class='sublabel'>Rezerwa</div><button class='btn small primary tn' data-onclick='UI.pmPickSub("+hi+","+si+")'>Zastąp: "+escq(pmName(c,s.t,2))+"</button>";
   }
   html+="<div class='sublabel'>Wykluczenie</div><div class='mrow'>"+
     LG_EXCL_CODES.map(code=>"<button class='btn small "+(s.excl===code?"primary":"secondary")+"' data-onclick='UI.pmSetExcl("+hi+","+si+",\""+code+"\")'>"+code+"</button>").join("")+"</div>"+
@@ -3679,7 +3679,7 @@ function pmScorebarHtml(c){
   const nm=(t)=>t==null?"—":escq(c.pm.teams[t].name);
   const wrapName=(t)=>nm(t).split(" ").map(w=>"<span>"+w+"</span>").join("");
   const sc=(h.confirmed&&h.score)?((Number(h.score.a)||0)+":"+(Number(h.score.b)||0)):"–:–";
-  return "<div class='lg-scorebar-inner'><div class='lg-sbrow' style='align-items:center'>"+
+  return "<div class='lg-scorebar-inner'><div class='lg-sbrow aic' >"+
     fbtn("","Ekran główny","UI.pmLeave()","home")+
     fbtn(tv?"active":"","Składy","UI.pmView(\"teams\")","teams")+
     fbtn(tv?"":"active","Wyścigi","UI.pmView(\"heats\")","flag")+
@@ -3869,7 +3869,7 @@ function renderQdSetup(){
     html+="<div class='lg-lineuprow'><span class='qd-dot' style='background:"+QD_COLORS[w.cols[i]].c+"'></span>"+
       "<select style='width:38%' title='Kolor kasku' data-onchange='UI.qdSetCol("+i+",this.value)'>"+
       QD_COLORS.map((k,ci)=>"<option value='"+ci+"'"+(w.cols[i]===ci?" selected":"")+">"+k.n+"</option>").join("")+"</select>"+
-      "<select style='flex:1' "+(cu!==null?"disabled":"")+" data-onchange='UI.qdSetTeam("+i+",this.value)'>"+
+      "<select class='grow'  "+(cu!==null?"disabled":"")+" data-onchange='UI.qdSetTeam("+i+",this.value)'>"+
       "<option value='-1'>Wybierz drużynę</option>"+
       pool.map(o=>"<option value='"+o.ti+"'"+(cu===o.ti?" selected":"")+">"+escq(o.t.name)+"</option>").join("")+"</select>"+
       (cu!==null?"<button class='btn small danger' title='Zdejmij drużynę' data-onclick='UI.qdClearTeam("+i+")'>X</button>":"")+"</div>";
@@ -3918,12 +3918,12 @@ function renderQdLineup(){
     const cu=ro[k];
     const pool=rpSorted(team.riders.filter(n=>n!==LG_ZZ_NAME&&(n===cu||!ro.includes(n)))); /* wg nazwiska */
     html+="<div class='lg-lineuprow'><span class='no'>"+lbl+"</span>"+
-      "<select style='flex:1' "+(cu?"disabled":"")+" data-onchange='UI.qdSetRider("+k+",this.value)'>"+
+      "<select class='grow'  "+(cu?"disabled":"")+" data-onchange='UI.qdSetRider("+k+",this.value)'>"+
       "<option value='-1'>Brak zawodnika</option>"+
       pool.map(n=>"<option value='"+team.riders.indexOf(n)+"'"+(cu===n?" selected":"")+">"+escq(n)+"</option>").join("")+"</select>"+
       (cu?"<button class='btn small danger' title='Zdejmij zawodnika' data-onclick='UI.qdClearRider("+k+")'>X</button>":"")+"</div>";
   });
-  html+="<div class='lg-hints' style='margin-top:8px'><div>Drużyna "+(i+1)+" z 4. Numery 1–4 jadą w biegach, R (nr 5, rezerwa) może zastąpić dowolnego kolegę. Rezerwa jest opcjonalna.</div></div>";
+  html+="<div class='lg-hints mt8' ><div>Drużyna "+(i+1)+" z 4. Numery 1–4 jadą w biegach, R (nr 5, rezerwa) może zastąpić dowolnego kolegę. Rezerwa jest opcjonalna.</div></div>";
   $("qdLineupBody").innerHTML=html;
 }
 UI.qdSetRider=function(k,val){
@@ -3950,7 +3950,7 @@ UI.qdLineupNext=function(){
 };
 UI.qdLaunch=function(){
   const w=QdW;if(!w)return;
-  UI.openModal("<h3>Nazwa zawodów</h3><input type='text' id='qdName' placeholder='np. Speedway World Cup w Warszawie' style='margin-bottom:12px'><button class='btn primary' id='qdNameOk'>Zapisz i rozpocznij</button><button class='btn' id='qdNameSkip'>Domyślna nazwa</button>");
+  UI.openModal("<h3>Nazwa zawodów</h3><input class='mb12' type='text' id='qdName' placeholder='np. Speedway World Cup w Warszawie' ><button class='btn primary' id='qdNameOk'>Zapisz i rozpocznij</button><button class='btn' id='qdNameSkip'>Domyślna nazwa</button>");
   const fin=v=>{
     const c=qdNewComp(w,cleanText(v,80)||"Czwórmecz");
     if(!mutate(()=>{S.comps[c.id]=c;S.current=c.id;S.settings.lastComp=c.id;}))return;
@@ -3997,9 +3997,9 @@ UI.qdReservePrompt=function(hi,si){
   if(s.orig==null||s.subType)return;
   const eZ=qdSubCheck(c,hi,si,"RZ"),eT=qdSubCheck(c,hi,si,"RT");
   const btn=(type,txt,e)=>e
-    ?"<button class='btn' disabled style='opacity:0.4'>"+txt+"</button><p style='text-align:center;font-size:0.72rem;color:var(--text-muted);margin:-4px 0 10px'>"+escq(e)+"</p>"
+    ?"<button class='btn op4' disabled >"+txt+"</button><p style='text-align:center;font-size:0.72rem;color:var(--text-muted);margin:-4px 0 10px'>"+escq(e)+"</p>"
     :"<button class='btn primary' data-onclick='UI.qdReservePick("+hi+","+si+",\""+type+"\")'>"+txt+"</button>";
-  UI.openModal("<h3>Rezerwa?</h3><p style='text-align:center;font-size:0.78rem;color:var(--text-muted);margin:0 0 10px'>Bieg "+escq(qdLabel(h))+" — za "+escq(qdName(c,s.t,s.orig))+(s.excl?" (<b>"+escq(s.excl)+"</b>)":"")+".</p>"+
+  UI.openModal("<h3>Rezerwa?</h3><p class='modal-sub' >Bieg "+escq(qdLabel(h))+" — za "+escq(qdName(c,s.t,s.orig))+(s.excl?" (<b>"+escq(s.excl)+"</b>)":"")+".</p>"+
     btn("RZ","RZ — rezerwa zwykła",eZ)+btn("RT","RT — rezerwa taktyczna",eT)+
     "<button class='btn' data-onclick='UI.closeModal()'>Bez rezerwy</button>");
 };
@@ -4012,9 +4012,9 @@ UI.qdReservePick=function(hi,si,type){
   const u=qdUsage(c,s.t,hi);
   const cands=(type==="RZ"?[4]:[0,1,2,3,4].filter(k=>k!==s.orig)).filter(k=>tm.riders[k]&&!qdSubCheck(c,hi,si,type,k));
   if(!cands.length){UI.toast("Brak dostępnych zawodników na "+type+".");return;}
-  let html="<h3>Wybierz zawodnika ("+type+")</h3><p style='text-align:center;font-size:0.78rem;color:var(--text-muted);margin:0 0 10px'>Kto wjedzie w biegu "+escq(qdLabel(h))+"?</p>";
+  let html="<h3>Wybierz zawodnika ("+type+")</h3><p class='modal-sub' >Kto wjedzie w biegu "+escq(qdLabel(h))+"?</p>";
   cands.forEach(k=>{
-    html+="<button class='btn' style='text-transform:none' data-onclick='UI.qdSub("+hi+","+si+",\""+type+"\","+k+")'>"+escq(tm.riders[k])+" <small style='opacity:0.7'>(pozostałe starty: "+Math.max(0,5-u[k].own)+")</small></button>";
+    html+="<button class='btn tn' data-onclick='UI.qdSub("+hi+","+si+",\""+type+"\","+k+")'>"+escq(tm.riders[k])+" <small class='op7' >(pozostałe starty: "+Math.max(0,5-u[k].own)+")</small></button>";
   });
   html+="<button class='btn' data-onclick='UI.closeModal()'>Anuluj</button>";
   UI.openModal(html);
@@ -4023,14 +4023,14 @@ UI.qdNomOpen=function(hi,t){
   const c=qdc();if(!c||!qdNomOn(c,hi))return;
   const h=c.qd.heats[hi],tm=c.qd.teams[t],s=h.slots[t];
   if(!qdNomAllowed(c,t)){UI.toast("Najpierw wybiera: "+c.qd.teams[qdNomFirst(c)].name+".");return;}
-  let html="<h3>Bieg "+escq(qdLabel(h))+" — "+escq(tm.name)+"</h3><p style='text-align:center;font-size:0.78rem;color:var(--text-muted);margin:0 0 10px'>Kto wjedzie w tym biegu?</p>";
+  let html="<h3>Bieg "+escq(qdLabel(h))+" — "+escq(tm.name)+"</h3><p class='modal-sub' >Kto wjedzie w tym biegu?</p>";
   const u=qdUsage(c,t,hi);
   [0,1,2,3].filter(k=>tm.riders[k]).forEach(k=>{
     const e=qdNomCheck(c,hi,t,k);
     let left=5-u[k].own;c.qd.heats.forEach((x,i)=>{if(i!==hi&&!x.extra&&x.n>16&&!x.confirmed&&x.slots[t].orig===k)left--;});
     html+=e
       ?"<button class='btn' disabled style='opacity:0.4;text-transform:none'>"+escq(tm.riders[k])+(k===4?" (rez.)":"")+" <small>("+escq(e)+")</small></button>"
-      :"<button class='btn"+(s.ri===k?" primary":"")+"' style='text-transform:none' data-onclick='UI.qdNomPick("+hi+","+t+","+k+")'>"+escq(tm.riders[k])+(k===4?" (rez.)":"")+" <small style='opacity:0.7'>(pozostałe starty: "+Math.max(0,left)+")</small></button>";
+      :"<button class='btn"+(s.ri===k?" primary":"")+" tn' data-onclick='UI.qdNomPick("+hi+","+t+","+k+")'>"+escq(tm.riders[k])+(k===4?" (rez.)":"")+" <small class='op7' >(pozostałe starty: "+Math.max(0,left)+")</small></button>";
   });
   if(s.ri!=null)html+="<button class='btn danger' data-onclick='UI.qdNomClear("+hi+","+t+")'>Wyczyść wybór</button>";
   html+="<button class='btn' data-onclick='UI.closeModal()'>Anuluj</button>";
@@ -4120,7 +4120,7 @@ UI.qdResetHeat=function(hi){
 };
 UI.qdResetAll=function(){
   const c=qdc();if(!c)return;
-  UI.confirm("Zresetować <b>całe zawody</b>?<br><small style='color:var(--text-muted)'>Wszystkie wyniki i wykluczenia zostaną usunięte. Tej operacji nie można cofnąć.</small>",()=>{
+  UI.confirm("Zresetować <b>całe zawody</b>?<br><small class='muted' >Wszystkie wyniki i wykluczenia zostaną usunięte. Tej operacji nie można cofnąć.</small>",()=>{
     if(!mutate(()=>{c.qd.heats=qdBuildHeats(c.qd.teams);c.qd.manual=c.qd.teams.map((_,i)=>i);}))return;
     qdRender();
   });
@@ -4142,13 +4142,13 @@ UI.qdEditTime=function(hi){
   const h=c.qd.heats[hi];
   LgTime={heatIdx:hi,ms:h.time?Math.round(parseFloat(h.time.replace(",","."))*1000):0};
   let html="<h3>Czas biegu "+escq(qdLabel(h))+"</h3>"+
-    "<p style='text-align:center;color:var(--text-muted);font-size:0.75rem;margin:0 0 10px'>Wpisz cyfry</p>"+
+    "<p class='modal-sub' >Wpisz cyfry</p>"+
     "<div class='timedisplay' id='lgTimeVal'>"+fmtHeatTime(LgTime.ms)+"</div><div class='numpad'>";
   for(let d=1;d<=9;d++)html+="<button class='btn' data-onclick='UI.lgTimeDigit("+d+")'>"+d+"</button>";
   html+="<button class='btn secondary' data-onclick='UI.lgTimeBackspace()'>&#9003;</button>"+
     "<button class='btn' data-onclick='UI.lgTimeDigit(0)'>0</button>"+
     "<button class='btn danger' data-onclick='UI.lgTimeClear()'>C</button></div>"+
-    "<button class='btn primary' style='margin-top:14px' data-onclick='UI.qdTimeSave()'>Zapisz</button>"+
+    "<button class='btn primary mt14' data-onclick='UI.qdTimeSave()'>Zapisz</button>"+
     "<button class='btn' data-onclick='UI.closeModal()'>Anuluj</button>";
   UI.openModal(html);
   UI._timeKeyHandler=ev=>{
@@ -4185,11 +4185,11 @@ UI.qdScrollNext=function(){
 };
 UI.qdLeave=function(){
   const c=qdc();
-  let msg="Na pewno wrócić do ekranu głównego?<br><small style='color:var(--text-muted)'>Bieżący stan zawodów zostanie automatycznie zapisany.</small>";
+  let msg="Na pewno wrócić do ekranu głównego?<br><small class='muted' >Bieżący stan zawodów zostanie automatycznie zapisany.</small>";
   if(c){
     const hs=c.qd.heats.filter(h=>!h.extra);
     const open=hs.filter(h=>!h.confirmed).length,done=hs.filter(h=>h.confirmed).length;
-    if(done>0&&open>0)msg="<b style='color:var(--warn)'>⚠ Uwaga: zawody w toku — "+open+" niezatwierdzonych biegów.</b><br><small style='color:var(--text-muted)'>Stan zostanie zapisany i można do niego wrócić z ekranu głównego.</small>";
+    if(done>0&&open>0)msg="<b class='warnc' >⚠ Uwaga: zawody w toku — "+open+" niezatwierdzonych biegów.</b><br><small class='muted' >Stan zostanie zapisany i można do niego wrócić z ekranu głównego.</small>";
   }
   UI.confirm(msg,()=>{UI.screen("home");});
 };
@@ -4253,7 +4253,7 @@ function qdTeamsHtml(c){
     const pc=started?"<div class='qd-places'>Miejsca: <b>1.</b> ×"+row.n[0]+" &nbsp;<b>2.</b> ×"+row.n[1]+" &nbsp;<b>3.</b> ×"+row.n[2]+" &nbsp;<b>4.</b> ×"+row.n[3]+"</div>":"";
     return "<div class='lg-teamcard'><div class='lg-teamhead'><span class='qd-dot' style='background:"+QD_COLORS[tm.color].c+"'></span>"+
       "<div class='lg-tname'>"+escq(tm.name)+"</div>"+tie+
-      (started?"<span class='pm-place' style='margin-left:auto'>"+(idx+1)+".</span>":"")+
+      (started?"<span class='pm-place mla' >"+(idx+1)+".</span>":"")+
       "<div class='lg-tscore' style='"+(started?"margin-left:6px":"")+"'>"+(started?row.pts:"")+"</div></div>"+
       "<div class='tblwrap'><table class='lg-rt'><thead><tr>"+head+"</tr></thead><tbody>"+rows+"</tbody></table></div>"+pc+"</div>";
   }).join("");
@@ -4278,7 +4278,7 @@ function qdHeatHtml(c,hi){
         const nm=sl.ri!=null?escq(qdName(c,t,sl.ri)):"—";
         return "<button class='btn small "+(sl.ri!=null?"secondary":(t===f?"primary":"secondary"))+"' style='margin:0;text-transform:none"+(ok?"":";opacity:0.45")+"' "+(ok?"":"disabled ")+"data-onclick='UI.qdNomOpen("+o.i+","+t+")'><b>"+o.x.n+"</b> "+nm+"</button>";
       }).join("");
-      return "<div class='rcard' style='border-left:4px solid "+col+";flex-wrap:wrap'><span class='name' style='flex:1 1 100%'>"+(idx+1)+". "+escq(tm.name)+" <small style='color:var(--text-muted)'>· miejsce "+place+(t===f?" · wybiera teraz":"")+"</small></span>"+
+      return "<div class='rcard' style='border-left:4px solid "+col+";flex-wrap:wrap'><span class='name' style='flex:1 1 100%'>"+(idx+1)+". "+escq(tm.name)+" <small class='muted' >· miejsce "+place+(t===f?" · wybiera teraz":"")+"</small></span>"+
         "<div style='display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;margin-top:6px'>"+cells+"</div></div>";
     }).join("")+(qdNomComplete(c)?"<button class='btn small primary' style='margin:8px 0 0' data-onclick='UI.qdNomToggle()'>Gotowe</button>":"");
   }else if(!qdReady(h)){
@@ -4289,8 +4289,8 @@ function qdHeatHtml(c,hi){
       const finPos=fins.indexOf(si);
       const pts=finPos>=0?QD_PTS[Math.min(finPos,3)]:null;
       const mk=s.excl?("<span class='mk'>"+escq(s.excl)+"</span>"):(s.subType?("<span class='mk'>"+escq(s.subType)+"</span>"):"");
-      const za=(s.subType&&s.orig!=null)?" <small style='color:var(--text-muted)'>(za "+escq(qdName(c,s.t,s.orig))+")</small>":"";
-      const nameHtml="<span class='name'>"+escq(qdName(c,s.t,s.ri))+mk+za+" <small style='color:var(--text-muted)'>· "+escq(tm.name)+"</small></span>";
+      const za=(s.subType&&s.orig!=null)?" <small class='muted' >(za "+escq(qdName(c,s.t,s.orig))+")</small>":"";
+      const nameHtml="<span class='name'>"+escq(qdName(c,s.t,s.ri))+mk+za+" <small class='muted' >· "+escq(tm.name)+"</small></span>";
       let posHtml="";
       if(finPos>=0)posHtml=h.confirmed?("<span class='pos'>"+(finPos+1)+". — "+pts+" pkt.</span>"):("<span class='pos'>"+(finPos+1)+".</span>");
       let btns="";
@@ -4307,15 +4307,15 @@ function qdHeatHtml(c,hi){
     }).join("");
   }
   const actions="<div class='heatactions'>"+
-    ((h.n===17&&!h.extra&&qdNomOn(c,hi)&&qdNomComplete(c)&&!QdNomEdit)?"<button class='btn small secondary' style='margin:0' data-onclick='UI.qdNomToggle()'>Nominacje</button>":"")+
+    ((h.n===17&&!h.extra&&qdNomOn(c,hi)&&qdNomComplete(c)&&!QdNomEdit)?"<button class='btn small secondary m0' data-onclick='UI.qdNomToggle()'>Nominacje</button>":"")+
     (ready?"<button class='iconbtn sm' title='Czas wyścigu' data-onclick='UI.qdEditTime("+hi+")'>"+ICON_CLOCK+"</button>":"")+
     (h.confirmed
       ?"<button class='iconbtn sm' title='Edytuj bieg' data-onclick='UI.qdEditHeat("+hi+")'>"+ICON_EDIT+"</button>"+
        "<button class='iconbtn sm' title='Reset biegu' data-onclick='UI.qdResetHeat("+hi+")'>"+ICON_RESET+"</button>"
       :active
-      ?"<button class='btn small primary' style='margin:0' data-onclick='UI.qdConfirmHeat("+hi+")'>&#10004; Zatwierdź</button>"+
+      ?"<button class='btn small primary m0' data-onclick='UI.qdConfirmHeat("+hi+")'>&#10004; Zatwierdź</button>"+
        "<button class='iconbtn sm' title='Reset biegu' data-onclick='UI.qdResetHeat("+hi+")'>"+ICON_RESET+"</button>"
-      :"<span style='color:var(--text-muted);font-size:0.8rem'>"+ICON_LOCK_SM+(ready?"Zablokowany":(nomOn?"Nominacje":"Oczekuje"))+"</span>")+
+      :"<span class='muted fs08' >"+ICON_LOCK_SM+(ready?"Zablokowany":(nomOn?"Nominacje":"Oczekuje"))+"</span>")+
     "</div>";
   const scoreTxt="";
   return "<div id='qdheat-"+h.n+"' class='heat"+(h.confirmed?" done":"")+(active?" active":"")+(dim?" dim":"")+"'>"+
@@ -4344,7 +4344,7 @@ function qdScorebarHtml(c){
     const tm=c.qd.teams[t],row=tb.find(s=>s.t===t);
     return "<div class='qd-sbc' style='border-color:"+QD_COLORS[tm.color].c+"'><span class='n'>"+escq(tm.name)+"</span><b>"+row.pts+"</b></div>";
   }).join("");
-  return "<div class='lg-scorebar-inner'><div class='lg-sbrow' style='align-items:center'>"+
+  return "<div class='lg-scorebar-inner'><div class='lg-sbrow aic' >"+
     fbtn("","Ekran główny","UI.qdLeave()","home")+
     fbtn(tv?"active":"","Składy","UI.qdView(\"teams\")","teams")+
     fbtn(tv?"":"active","Wyścigi","UI.qdView(\"heats\")","flag")+
@@ -4553,7 +4553,7 @@ function bdPreview(buf,title,silent,hash,fresh){
   const table=bdParseTable(text);
   const plan=bdPlan(table,fresh);
   if(plan.errors.length){if(!silent)UI.openModal("<h3>"+escq(title)+"</h3><p style='text-align:center;color:var(--danger-fg)'>"+plan.errors.map(escq).join("<br>")+"</p><button class='btn' data-onclick='UI.closeModal()'>Zamknij</button>");return;}
-  if(!plan.ops.length){if(hash&&S.settings.starterApplied!==hash)mutate(()=>{S.settings.starterApplied=hash;});if(!silent)UI.openModal("<h3>"+escq(title)+"</h3><p style='text-align:center'>Brak zmian — wszyscy zawodnicy z pliku ("+plan.rows+") są już w bazie z tymi samymi przypisaniami.</p>"+(plan.warns.length?bdList("Uwagi",plan.warns,10):"")+"<button class='btn' data-onclick='UI.closeModal()'>Zamknij</button>");return;}
+  if(!plan.ops.length){if(hash&&S.settings.starterApplied!==hash)mutate(()=>{S.settings.starterApplied=hash;});if(!silent)UI.openModal("<h3>"+escq(title)+"</h3><p class='tac' >Brak zmian — wszyscy zawodnicy z pliku ("+plan.rows+") są już w bazie z tymi samymi przypisaniami.</p>"+(plan.warns.length?bdList("Uwagi",plan.warns,10):"")+"<button class='btn' data-onclick='UI.closeModal()'>Zamknij</button>");return;}
   const nComps=Object.keys(S.comps||{}).length;
   const modeBtn=(id,label,on)=>"<button class='btn"+(on?" primary":"")+"' id='"+id+"' style='flex:1;margin:0'>"+label+"</button>";
   let html="<h3>"+escq(title)+" — podgląd</h3>"+
@@ -4579,7 +4579,7 @@ function bdPreview(buf,title,silent,hash,fresh){
 }
 UI.baseClear=function(){
   if(!S.riders.length&&!S.teams.length){UI.toast("Baza jest już pusta.");return;}
-  UI.confirm("Wyczyścić bazę zawodników?<br><small style='color:var(--text-muted)'>Usunięte zostaną zawodnicy ("+S.riders.length+"), drużyny ("+S.teams.length+") i składy serii. Zapisane zawody zostają bez zmian. Można cofnąć.</small>",()=>{
+  UI.confirm("Wyczyścić bazę zawodników?<br><small class='muted' >Usunięte zostaną zawodnicy ("+S.riders.length+"), drużyny ("+S.teams.length+") i składy serii. Zapisane zawody zostają bez zmian. Można cofnąć.</small>",()=>{
     const snap=bdSnap();
     if(!mutate(bdWipe))return;
     LgW=null;PmW=null;QdW=null;renderSaved();try{renderRiderLib();}catch(e){}
