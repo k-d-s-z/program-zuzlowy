@@ -31,19 +31,16 @@ for(const [step,num] of [['away',8],['home',16]]){
   assert.equal(run(`LgW['${step}'].lineup[${num}]`),'J Junior');
 }
 console.log('liga junior 8/16 ok');
-// ekran drużyny: wiersz = nazwisko (+J); kategoria/usuwanie w menu zawodnika
+// ekran drużyny: wiersz = nazwisko + kategoria S/J; ołówek — edycja, X — usunięcie z drużyny
 run(`S.riders=['Adam Zet','Jan Abe','Ola Cez'];S.juniors=['Ola Cez'];S.teams=[{name:'T',riders:[LG_ZZ_NAME,'Adam Zet','Jan Abe','Ola Cez']}];S.uiTeam=0;`);
 run(`renderTeamDetail()`);
 const th=els['teamRiderList'].innerHTML;
-assert(!/data-rm|data-cat-s/.test(th));
-const order=[...th.matchAll(/data-trm='([^']+)'/g)].map(m=>m[1]);
+const order=[...th.matchAll(/data-tr-rm='([^']+)'/g)].map(m=>m[1]);
 assert.deepEqual(order,['Jan Abe','Ola Cez','Adam Zet']);   // wg nazwiska: Abe, Cez, Zet
-assert(th.includes('rl-j')&&th.includes('Zawodnik zastępowany'));
-run(`UI.teamRiderMenu('Adam Zet');$('catJ').onclick()`);
+assert(th.includes('rl-j')&&th.includes('rl-s')&&th.includes('data-tr-edit')&&th.includes('Zawodnik zastępowany'));
+run(`UI.editRider(0);$('nr').value='Adam Zet';$('catJ').onclick();$('ok').onclick()`);
 assert.deepEqual(J('S.juniors.sort()'),['Adam Zet','Ola Cez']);
-run(`$('catS').onclick()`);
-assert.deepEqual(J('S.juniors'),['Ola Cez']);
-run(`UI.confirm=(m,f)=>f();$('trRm').onclick()`);
+run(`UI.confirm=(m,f)=>f();UI.removeTeamRider('Adam Zet')`);
 assert.deepEqual(J('S.teams[0].riders.includes("Adam Zet")'),false);
 assert.deepEqual(J('S.riders.includes("Adam Zet")'),true);   // zostaje w bazie
 console.log('ekran drużyny ok');

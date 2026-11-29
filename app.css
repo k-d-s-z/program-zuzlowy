@@ -107,7 +107,7 @@ h3 { font-size: 0.85rem; color: var(--text-muted); text-align: center; letter-sp
 .empty-state .btn { width:auto; margin:0; }
 .btnrow { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:6px 0; }
 .ti { width:20px; height:20px; fill:var(--warn); flex-shrink:0; }
-.catgrid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px; }
+.catgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:6px; }
 .catgrid .btn { margin:0; gap:8px; }
 .srcrow { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px; padding:8px 6px 2px; }
 .srcrow .src-lab { font-size:0.72rem; font-weight:800; color:var(--text-muted); letter-spacing:0.5px; }
@@ -577,6 +577,7 @@ body {
 .rl-name { font-weight: 600; overflow-wrap: anywhere; }
 .rl-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 1px; }
 .rl-j { display: inline-block; font-size: 0.65rem; font-weight: 800; color: var(--warn); border: 1px solid var(--warn); border-radius: 4px; padding: 0 4px; margin-left: 4px; vertical-align: middle; }
+.rl-s { color: var(--text-muted); border-color: var(--border-color); }
 .rl-btns { display: flex; gap: 8px; flex: 0 0 auto; }
 .rl-btns .btn { margin: 0; }
 .rl-btns .iconbtn { margin: 0; }
@@ -600,9 +601,5 @@ body {
 .tr-actions { display: flex; gap: 8px; }
 .tr-actions .btn { flex: 1; margin: 2px 0; }
 .tr-hint { font-size: 0.74rem; color: var(--text-muted); text-align: center; margin: 8px 0 4px; }
-.tr-row { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 8px 2px; background: transparent; border: 0; border-bottom: 1px solid var(--border-color); color: var(--text-strong); font: inherit; font-weight: 600; text-align: left; }
-.tr-row:active { background: var(--ov-05); }
-.tr-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tr-chev { color: var(--text-muted); font-size: 1.4rem; line-height: 1; }
 .tr-zz { margin-top: 10px; padding: 10px 12px; border: 1px dashed var(--ov-20); border-radius: 12px; color: var(--text-muted); font-size: 0.85rem; }
 .tr-zz small { font-size: 0.72rem; }
