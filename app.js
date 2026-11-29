@@ -3186,13 +3186,11 @@ function renderPmSetup(){
   const nat=w.kind!=="league",inKind=t=>teamIsNat(t)===nat;
   let html="<div class='lg-setbar'><span>DRUŻYNY</span>"+
     opt(nat,"NARODOWE","UI.pmSetCfg(\"kind\",\"national\")")+
-    opt(!nat,"LIGOWE","UI.pmSetCfg(\"kind\",\"league\")")+"</div>"+
-    "<p class='pm-seclab' style='margin-top:10px'>KOLEJNOŚĆ LOSOWANIA (A, B, C… — wyznacza tabelę biegów)</p>";
+    opt(!nat,"LIGOWE","UI.pmSetCfg(\"kind\",\"league\")")+"</div>";
   if(!S.teams.some(inKind)){
     html+=emptyState("Brak utworzonych drużyn "+(nat?"narodowych":"ligowych")+". Zanim rozpoczniesz zawody, utwórz drużyny wraz z zawodnikami w sekcji","<button class='btn secondary' data-onclick='UI.goPeople()'>Zawodnicy i drużyny</button>");
     $("pmSetupBody").innerHTML=html;return;
   }
-  html+="<p style='font-size:0.72rem;color:var(--text-muted);font-weight:800;letter-spacing:0.5px;margin:4px 4px 2px'>KOLEJNOŚĆ LOSOWANIA (A, B, C… — wyznacza tabelę biegów)</p>";
   const taken=new Set(w.slots.filter(x=>x!==null));
   for(let i=0;i<w.n;i++){
     const cu=w.slots[i];
