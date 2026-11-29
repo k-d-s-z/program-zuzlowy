@@ -43,7 +43,7 @@ html { overscroll-behavior-y: contain; }
    i treści tekstowej pozostaje normalnie zaznaczalny (kopiowanie wyników itd.). */
 /* A11y: widoczna etykieta pól formularzy (zamiast samego placeholdera). */
 .sr-label { display:block; font-size: 0.72rem; font-weight: 800; color: var(--text-muted); letter-spacing: 0.4px; text-transform: uppercase; margin-bottom: 6px; text-align:left; }
-input, textarea, select, table, .copyable, .lg-tname { user-select: text; -webkit-user-select: text; }
+input, textarea, select, table, .lg-tname { user-select: text; -webkit-user-select: text; }
 button { font-family: inherit; cursor: pointer; }
 .screen { display: none; min-height: 100vh; padding: 12px 12px 80px; }
 .screen.on { display: block; }
@@ -236,7 +236,6 @@ table.pts th { font-family: var(--font-head); letter-spacing: 0.3px; }
 table.pts td.plc, .cell, .heatnum, .heattime { font-family: var(--font-head); }
 table.pts th.col-nm, table.pts td.col-nm { left: 38px; }
 
-table.pts td.num { font-weight: 700; color: var(--accent); }
 table.pts td.plc { font-weight: 800; color: var(--accent); user-select: none; }
 
 .ridernum {
@@ -270,7 +269,7 @@ table.pts td.plc.top3 { background: rgba(251,191,36,0.07); }
   box-shadow: 0 4px 14px rgba(0,0,0,0.3);
 }
 .heat.dim { opacity: 0.45; }
-.heat.active { border-left: 3px solid var(--warn); background: var(--ov-08); box-shadow: 0 4px 14px rgba(0,0,0,0.3); }
+.heat.active { border-left: 3px solid var(--warn); background: var(--ov-08); }
 .heat.active .heatnum { color: var(--warn); }
 /* Nagłówek biegu zawija się na wąskich ekranach (duża czcionka, wiele przycisków
    w meczu ligowym) — akcje schodzą do drugiego wiersza, nigdy poza kartę. */
@@ -393,8 +392,7 @@ table.pts td.plc:not(.tie) { cursor: default; }
 .lg-helmets i { width: 13px; height: 13px; border-radius: 50%; box-shadow: 0 0 0 2px var(--bg-card), 0 0 0 3px var(--ov-20); margin-left: -5px; }
 .lg-helmets i:first-child { margin-left: 0; }
 .lg-teamhead { display: flex; align-items: center; padding: 14px 16px; gap: 10px; }
-.lg-teamcard.home { box-shadow: 0 8px 32px rgba(0,0,0,0.35); border-color: var(--ov-12); }
-.lg-teamcard.away { box-shadow: 0 8px 32px rgba(0,0,0,0.35); border-color: var(--ov-12); }
+.lg-teamcard.home, .lg-teamcard.away { box-shadow: 0 8px 32px rgba(0,0,0,0.35); border-color: var(--ov-12); }
 .lg-tname { font-size: 1.05rem; font-weight: 800; color: var(--text-strong); text-transform: uppercase; letter-spacing: 0.4px; }
 .lg-tscore { font-size: 1.6rem; font-weight: 800; font-family: var(--font-head); color: var(--accent); flex-shrink: 0; margin-left: auto; }
 .tblwrap { border: 1px solid var(--border-color); border-radius: 12px; overflow-x: auto; }
@@ -425,9 +423,6 @@ table.lg-rt td.lg-bon { font-weight: 800; color: var(--accent); background: var(
 .lg-menu .sublabel { font-size: 0.7rem; color: var(--text-muted); font-weight: 700; margin: 6px 0 4px; }
 .lg-hints { margin-top: 4px; }
 .lg-hints div { color: var(--text-muted); font-size: 0.72rem; margin-top: 2px; }
-.lg-candlist { display: flex; flex-direction: column; gap: 4px; }
-.lg-candbtn { width: 100%; text-align: left; background: var(--ov-05); border: 1px solid var(--border-color); border-radius: 8px; padding: 8px 10px; color: var(--text-strong); font-size: 0.82rem; font-weight: 600; }
-.lg-candbtn small { display: block; color: var(--text-muted); font-weight: 600; }
 
 /* Pasek wyniku meczu — zawsze przypięty na dole */
 .lg-scorebar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--bar-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--ov-12); padding: 8px 10px calc(8px + env(safe-area-inset-bottom,0px)); box-shadow: 0 -6px 14px -6px rgba(0,0,0,0.6); }
@@ -597,8 +592,6 @@ body {
 .tm-info { flex: 1; min-width: 0; }
 .tm-name { font-weight: 700; font-size: 1.05rem; overflow-wrap: anywhere; }
 .tm-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
-.tm-btns { display: flex; gap: 6px; flex: 0 0 auto; }
-.tm-btns .btn { margin: 0; }
 
 /* Lista zawodników: jedna niska karta na zawodnika */
 .rl-row { display: flex; align-items: center; gap: 10px; padding: 8px 2px; border-bottom: 1px solid var(--ov-06); }
@@ -631,3 +624,22 @@ body {
 .tr-hint { font-size: 0.74rem; color: var(--text-muted); text-align: center; margin: 8px 0 4px; }
 .tr-zz { margin-top: 10px; padding: 10px 12px; border: 1px dashed var(--ov-20); border-radius: 12px; color: var(--text-muted); font-size: 0.85rem; }
 .tr-zz small { font-size: 0.72rem; }
+
+/* Klasy użytkowe — zastępują powtarzalne style inline w generowanym HTML */
+.muted { color: var(--text-muted); }
+.tn { text-transform: none; }
+.grow { flex: 1; }
+.m0 { margin: 0; }
+.mt8 { margin-top: 8px; }
+.mt10 { margin-top: 10px; }
+.mt14 { margin-top: 14px; }
+.mb12 { margin-bottom: 12px; }
+.op7 { opacity: 0.7; }
+.op4 { opacity: 0.4; }
+.wfull { width: 100%; margin-bottom: 12px; }
+.modal-sub { text-align: center; font-size: 0.78rem; color: var(--text-muted); margin: 0 0 10px; }
+.tac { text-align: center; }
+.warnc { color: var(--warn); }
+.fs08 { font-size: 0.8rem; }
+.aic { align-items: center; }
+.mla { margin-left: auto; }
