@@ -77,3 +77,5 @@ html[data-theme="light"] .home-sep { background: linear-gradient(180deg,transpar
 html[data-theme="light"] .chk-strip { background: repeating-conic-gradient(#fffdf6 0 25%, #3a2a12 0 50%) 0 0 / 14px 14px; opacity: 0.6; }
 /* Karty zawodników w biegu: ciemna półprzezroczysta warstwa z motywu ciemnego robiła na jasnym tle szare plamy. */
 html[data-theme="light"] .rcard { background: rgba(255,255,255,0.78); }
+/* Biały pasek kasku na karcie zawodnika znika na jasnym tle — obrysowujemy go z obu stron (kolor paska jest wpisany inline). */
+html[data-theme="light"] .rcard[style*="#f8fafc" i] { box-shadow: -1px 0 0 rgba(60,40,10,0.65), inset 1px 0 0 rgba(60,40,10,0.65); }
