@@ -32,6 +32,7 @@ Aplikacja internetowa typu PWA (Progressive Web App) do śledzenia, prowadzenia 
 - **PWA:** instalacja na telefonie lub komputerze, działa offline; powiadomienie o nowej wersji aplikacji.
 - **Kopia zapasowa:** eksport i przywracanie danych (JSON), z historią zawodów lub bez; przypomnienie o kopii.
 - **Dane lokalne:** wszystko zapisuje się na urządzeniu (localStorage przeglądarki), bez kont i serwera; aplikacja łączy się wyłącznie z własnym adresem (poza tym tylko plik bazy z repozytorium).
+- **Motyw Ciemny / Jasny** (Ustawienia → Motyw): ciemny bursztynowy oraz jasny, szary z siatką; wybór jest zapamiętywany.
 - **Responsywny interfejs** dla telefonów i ekranów desktopowych.
 
 ## 🛠️ Technologie
@@ -86,6 +87,7 @@ A Progressive Web App (PWA) for managing, tracking, and scoring speedway matches
 - **PWA:** installable on phones and desktops, works offline; notification about a new app version.
 - **Backup:** data export and restore (JSON), with or without event history; backup reminder.
 - **Local data:** everything is stored on the device (browser localStorage), no accounts or server; the app connects only to its own origin (the starter database file).
+- **Dark / Light theme** (Settings → Theme): dark amber or light grey with a grid; the choice is remembered.
 - **Responsive UI** for phones, tablets and desktops.
 
 ## 🛠️ Tech Stack
@@ -115,4 +117,4 @@ Distributed under the [GNU AGPL v3](LICENSE) (AGPL-3.0). If you provide a modifi
 
 **Testy / Tests**
 
-`node tests/run.js` — testy bez zależności (Node 18+): import bazy, tryby scal/zastąp, CSV, toasty wyników, pary, czwórmecz. Uruchamiają się też automatycznie na GitHubie (`.github/workflows/test.yml`).
+`node tests/run.js` — testy bez zależności (Node 18+): import bazy, tryby scal/zastąp, CSV, toasty wyników, pary, czwórmecz, motyw. Uruchamiają się też automatycznie na GitHubie (`.github/workflows/test.yml`).
