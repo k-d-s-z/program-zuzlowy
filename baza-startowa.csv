@@ -9,12 +9,14 @@ Michał;Obst;J;Sparta Wrocław;Polska;
 Francis;Gusts;S;Sparta Wrocław;Łotwa;
 Krzysztof;Buczkowski;S;Polonia Bydgoszcz;;IMP
 Bastian;Pedersen;J;Polonia Bydgoszcz;Dania;SGP2
-Maksymilian;Kostera;J;Polonia Bydgoszcz;;
 Maksymilian;Pawełczak;J;Polonia Bydgoszcz;Polska;SGP2, IMP
 Wiktor;Przyjemski;S;Polonia Bydgoszcz;Polska;IMP
 Ryan;Douglas;S;Polonia Bydgoszcz;Australia;
 Max;Fricke;S;Polonia Bydgoszcz;Australia;SGP
 Szymon;Woźniak;S;Polonia Bydgoszcz;;IMP
+Dominik;Jendrzejewski;J;Polonia Bydgoszcz;;
+Emil;Maroszek;J;Polonia Bydgoszcz;;
+Adam;Putkowski;J;Polonia Bydgoszcz;;
 Oskar;Chatłas;J;Stal Gorzów;;
 Jack;Holder;S;Stal Gorzów;Australia;SGP
 Igor;Kordun;J;Stal Gorzów;;
@@ -24,8 +26,8 @@ Paweł;Przedpełski;S;Stal Gorzów;;IMP
 Andres;Thomsen;S;Stal Gorzów;Dania;
 Villads;Nagel;J;Stal Gorzów;Dania;SGP2
 Bartosz;Bańbor;J;Motor Lublin;Polska;SGP2
-Adam Bubba;Bednář;J;Motor Lublin;Czechy;SGP2
-Norick;Blödorn;S;Motor Lublin;Niemcy;
+Adam Bubba;Bednar;J;Motor Lublin;Czechy;SGP2
+Norick;Bloedorn;S;Motor Lublin;Niemcy;
 Dawid;Cepielik;J;Motor Lublin;;
 Sven;Cerjak;J;Motor Lublin;Słowenia;
 Mateusz;Cierniak;S;Motor Lublin;Polska;IMP
@@ -82,6 +84,7 @@ Rafał;Sękowski;J;Falubaz Zielona Góra;;
 Filip;Seniuk;J;Falubaz Zielona Góra;;
 Kacper;Witrykus;J;Falubaz Zielona Góra;;
 Grzegorz;Zengota;S;Falubaz Zielona Góra;;IMP
+Kim;Nilsson;S;;Szwecja;SGP
 Roman;Kapustin;J;;Ukraina;
 Danko;Hladkowski;J;;Ukraina;
 Rasmus;Karlsson;J;;Szwecja;
@@ -89,9 +92,10 @@ Erik;Persson;J;;Szwecja;
 Sammy;Van Dyck;J;;Szwecja;
 Tate;Zischke;J;;Australia;
 Luke;Harrison;J;;Wielka Brytania;
-Mario;Häusl;J;;Niemcy;
+Mario;Hausl;J;;Niemcy;
 Janek;Konzack;J;;Niemcy;
 Hanna;Grunwald;J;;Niemcy;
+Tyler;Haupt;J;;Niemcy;
 Mikkel;Andersen;J;;Dania;
 Adam;Nejezchleba;J;;Czechy;
 Bruno;Belan;J;;Czechy;
@@ -104,7 +108,7 @@ Jakub;Miśkowiak;S;Włókniarz Częstochowa;;IMP
 Szymon;Ludwiczak;J;Włókniarz Częstochowa;;
 Sebastian;Szostak;S;Włókniarz Częstochowa;;
 Rohan;Tungate;S;Włókniarz Częstochowa;Australia;SGP
-Jan;Kvěch;S;ROW Rybnik;Czechy;SGP
+Jan;Kvech;S;ROW Rybnik;Czechy;SGP
 Oliwier;Gryt;J;ROW Rybnik;;
 Jakub;Jamróg;S;ROW Rybnik;;IMP
 Jacob;Pedersen;J;ROW Rybnik;Dania;
@@ -120,8 +124,8 @@ Eryk;Kamiński;J;Wybrzeże Gdańsk;;
 Timo;Lahti;S;Wybrzeże Gdańsk;Szwecja;
 Krystian;Pieszczek;S;Wybrzeże Gdańsk;;
 Jakub;Rzedzimski;J;Wybrzeże Gdańsk;;
-Timo;Sørensen;S;Wybrzeże Gdańsk;;
-Jacob;Thorseell;S;Wybrzeże Gdańsk;Szwecja;
+Timo;Sorensen;S;Wybrzeże Gdańsk;;
+Jacob;Thorsell;S;Wybrzeże Gdańsk;Szwecja;
 Benjamin;Basso;S;Wilki Krosno;Dania;
 Leon;Flint;S;Wilki Krosno;Wielka Brytania;
 Adrian;Gorzykowski;J;Wilki Krosno;;
@@ -134,7 +138,7 @@ Vaclav;Milik;S;Wilki Krosno;Czechy;
 Tobiasz;Musielak;S;Wilki Krosno;;IMP
 Mateusz;Szczepaniak;S;Wilki Krosno;;
 Arkadiusz;Wąchała;J;Wilki Krosno;;
-Matej;Žagar;S;Wilki Krosno;Słowenia;
+Matej;Zagar;S;Wilki Krosno;Słowenia;
 Luke;Becker;S;Ostrovia Ostrów;USA;
 Frederik;Jacobsen;S;Ostrovia Ostrów;Dania;
 Nikodem;Łuczak;J;Ostrovia Ostrów;;
@@ -156,3 +160,7 @@ Josh;Pickering;S;Stal Rzeszów;Australia;
 Adrian;Przybyło;J;Stal Rzeszów;;
 Krzysztof;Sadurski;S;Stal Rzeszów;;
 Patryk;Surowiec;J;Stal Rzeszów;;
+Bartosz;Jaworski;J;Orzeł Łódź;;
+Robert;Chmiel;S;Orzeł Łódź;;
+Tomasz;Langosz;J;Orzeł Łódź;;
+Kacper;Zieliński;J;Orzeł Łódź;;
