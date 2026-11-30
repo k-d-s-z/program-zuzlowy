@@ -688,7 +688,7 @@ const UI={
     if(light)document.documentElement.setAttribute("data-theme","light");
     else document.documentElement.removeAttribute("data-theme");
     const mt=document.querySelector('meta[name="theme-color"]');
-    if(mt)mt.setAttribute("content",light?"#faf5ea":"#02040a");
+    if(mt)mt.setAttribute("content",light?"#f3f4f6":"#02040a");
   },
 
   /* Przełącznik rozstrzygania remisów bezpośrednimi pojedynkami — suwak, bez potwierdzenia. */

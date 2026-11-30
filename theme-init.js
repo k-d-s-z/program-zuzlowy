@@ -6,7 +6,7 @@
     if(t==="light"){
       document.documentElement.setAttribute("data-theme","light");
       var mt=document.querySelector('meta[name="theme-color"]');
-      if(mt)mt.setAttribute("content","#faf5ea");
+      if(mt)mt.setAttribute("content","#f3f4f6");
     }
   }catch(e){}
 })();
