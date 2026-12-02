@@ -1097,11 +1097,11 @@ function renderRiderLib(){
     const isJr=!!(S.juniors||[]).includes(name);
     const cats=!series?Object.keys(S.rosters||{}).filter(s=>(S.rosters[s]||[]).includes(name)):[];
     const catHtml=cats.length?"<span class='rl-cat'>"+cats.join("</span><span class='rl-cat'>")+"</span>":"";
-    const badge="<span class='rl-j' title='"+(isJr?"Junior":"Senior")+"'>"+(isJr?"J":"S")+"</span>";
+    const badge="<span class='rl-j"+(isJr?"":" s")+"' title='"+(isJr?"Junior":"Senior")+"'>"+(isJr?"J":"S")+"</span>";
     const sub=series?((series==="SGP"||series==="SEC")?(nat||club):club):(club||nat);
-    const info="<div class='rl-info'><div class='rl-name'>"+escq(name)+" "+badge+catHtml+"</div>"+(sub?"<div class='rl-sub'>"+escq(sub)+"</div>":"")+"</div>";
+    const info="<div class='rl-info'><div class='rl-name'>"+escq(name)+catHtml+"</div>"+(sub?"<div class='rl-sub'>"+escq(sub)+"</div>":"")+"</div>";
     const del=series?"<button class='iconbtn xs danger' title='Usuń' aria-label='Usuń z listy' data-rr-name='"+escq(name)+"'>"+ICON_X+"</button>":"";
-    return "<div class='rl-row'>"+info+"<div class='rl-btns'>"+(gi<0?"":"<button class='iconbtn xs' title='Edytuj' aria-label='Edytuj zawodnika' data-edit-rider='"+gi+"'>"+ICON_EDIT+"</button>")+del+"</div></div>";
+    return "<div class='rl-row'>"+badge+info+"<div class='rl-btns'>"+(gi<0?"":"<button class='iconbtn xs' title='Edytuj' aria-label='Edytuj zawodnika' data-edit-rider='"+gi+"'>"+ICON_EDIT+"</button>")+del+"</div></div>";
   }).join("");
   /* Nazwisko trafia do data-atrybutu (bezpieczny kontekst HTML) — nigdy do inline JS. */
   el.querySelectorAll("[data-edit-rider]").forEach(b=>b.onclick=()=>UI.editRider(+b.dataset.editRider));
@@ -1848,7 +1848,7 @@ function renderTeamDetail(){
     real.map(name=>{
       const isJr=!!(S.juniors||[]).includes(name);
       const gi=S.riders.indexOf(name);
-      return "<div class='rl-row'><div class='rl-info'><div class='rl-name'>"+escq(name)+" <span class='rl-j' title='"+(isJr?"Junior":"Senior")+"'>"+(isJr?"J":"S")+"</span></div></div>"+
+      return "<div class='rl-row'><span class='rl-j"+(isJr?"":" s")+"' title='"+(isJr?"Junior":"Senior")+"'>"+(isJr?"J":"S")+"</span><div class='rl-info'><div class='rl-name'>"+escq(name)+"</div></div>"+
         "<div class='rl-btns'>"+(gi>=0?"<button class='iconbtn xs' title='Edytuj' aria-label='Edytuj zawodnika' data-tr-edit='"+gi+"'>"+ICON_EDIT+"</button>":"")+
         "<button class='iconbtn xs danger' title='Usuń z drużyny' aria-label='Usuń z drużyny' data-tr-rm='"+escq(name)+"'>"+ICON_X+"</button></div></div>";
     }).join("")+
