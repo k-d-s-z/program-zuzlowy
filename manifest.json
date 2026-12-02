@@ -1,6 +1,6 @@
 {
- "name": "Program żużlowy",
- "short_name": "Program żużlowy",
+ "name": "Speedway Program",
+ "short_name": "Speedway Program",
  "lang": "pl",
  "start_url": "./index.html",
  "scope": "./",

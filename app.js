@@ -110,7 +110,7 @@ function persist(){
       if(oldMeta!=null)store.set(DB.metaKey,oldMeta);else store.remove(DB.metaKey);
       if(cKey){if(oldCompExisted)store.set(cKey,oldComp);else store.remove(cKey);}
     }catch(e2){}
-    UI.toast("❌ Zapis nieudany — brak miejsca w pamięci przeglądarki.");
+    UI.toast("❌ Zapis nieudany — brak miejsca w pamięci przeglądarki");
     return false;
   }
 }
@@ -119,7 +119,7 @@ function persistAll(){
     DB.set(DB.metaKey,{riders:S.riders,current:S.current,settings:S.settings,teams:S.teams,juniors:S.juniors,rosters:S.rosters});
     Object.values(S.comps).forEach(c=>DB.set(DB.compKey(c.id),c));
     return true;
-  }catch(e){UI.toast("❌ Zapis nieudany — brak miejsca w pamięci przeglądarki.");return false;}
+  }catch(e){UI.toast("❌ Zapis nieudany — brak miejsca w pamięci przeglądarki");return false;}
 }
 /* Transakcyjna mutacja: snapshot → operacja → zapis; przy błędzie operacji
    LUB nieudanym zapisie następuje rollback stanu i widoczny komunikat. */
@@ -142,10 +142,10 @@ function mutate(fn,all){
     };
   }
   try{fn();}
-  catch(err){try{restore();}catch(e2){}UI.toast("❌ Błąd operacji — zmiany cofnięte.");return false;}
+  catch(err){try{restore();}catch(e2){}UI.toast("❌ Błąd operacji — zmiany cofnięte");return false;}
   if(!persist()){
     try{restore();}catch(e2){}
-    UI.toast("❌ Zapis nieudany — zmiany cofnięte.");
+    UI.toast("❌ Zapis nieudany — zmiany cofnięte");
     return false;
   }
   _viewDirty=true;
@@ -425,7 +425,7 @@ const UI={
   continueLast(){const id=S.settings.lastComp;if(id&&S.comps[id])UI.openComp(id);},
   /* Nawigacja ikonowa (Klasyfikacja / Wyścigi) w nagłówkach obu ekranów. */
   navScreen(id){
-    if(!cur()){UI.toast("Brak otwartych zawodów.");return;}
+    if(!cur()){UI.toast("Brak otwartych zawodów");return;}
     UI.screen(id);
   },
   syncNavIcons(){
@@ -500,7 +500,7 @@ const UI={
         /* Nazwisko bez zmian — zapisujemy ewentualną tylko zmianę kategorii S/J. */
         if(!mutate(()=>{lgSetJuniorFlag(v,isJr());}))return;
         UI.closeModal();refreshRiderViews();return;}
-      if(S.riders.includes(v)){UI.toast("❌ Taki zawodnik już istnieje w bazie.");return;}
+      if(S.riders.includes(v)){UI.toast("❌ Taki zawodnik już istnieje w bazie");return;}
       const used=Object.values(S.comps).filter(c=>Object.values(c.mapping).includes(old)).length;
       if(!used){applyRename(v,false);return;}
       UI.openModal("<h3>Zmiana nazwiska</h3><p style='text-align:center;margin:0 0 12px'>„"+escq(old)+"” występuje w zapisanych zawodach ("+used+"). Zmienić nazwisko także tam?</p>"+
@@ -522,10 +522,10 @@ const UI={
     const c=newComp(fmt);S.comps[c.id]=c;S.current=c.id;S.settings.lastComp=c.id;c.launched=false;persist();
     UI.screen("lineup");
   },
-  cancelLineup(){UI.confirm("Porzucić tworzenie zawodów?",()=>{const id=S.current;delete S.comps[id];S.current=null;DB.removeComp(id);persist();UI.screen("home");});},
+  cancelLineup(){UI.confirm("Zrezygnować z tworzenia zawodów?",()=>{const id=S.current;delete S.comps[id];S.current=null;DB.removeComp(id);persist();UI.screen("home");});},
   launch(){
     const c=cur();if(!c)return;
-    if(!c.mapping[1]){UI.toast("Przypisz zawodnika nr 1.");return;}
+    if(!c.mapping[1]){UI.toast("Przypisz zawodnika nr 1");return;}
     const go=()=>{prestartSnapshot(c);c.launched=true;S.settings.lastComp=c.id;persist();UI.screen("points");};
     if(!c.name){UI.promptName(go);return;}
     go();
@@ -584,17 +584,17 @@ const UI={
   },
   importData(inp){
     const f=inp.files[0];if(!f)return;
-    if(f.size>IMPORT_LIMITS.bytes){UI.toast("❌ Plik jest zbyt duży (limit 5 MB).");inp.value="";return;}
+    if(f.size>IMPORT_LIMITS.bytes){UI.toast("❌ Plik jest zbyt duży (limit 5 MB)");inp.value="";return;}
     const rd=new FileReader();
     rd.onload=()=>{
       let d;
-      try{d=fixMojiDeep(JSON.parse(rd.result));}catch(e){UI.toast("❌ Błąd pliku — to nie jest JSON.");return;}
+      try{d=fixMojiDeep(JSON.parse(rd.result));}catch(e){UI.toast("❌ Błąd pliku — to nie jest JSON");return;}
       /* Pełna walidacja schematu przed nadpisaniem danych — chroni pętle renderujące przed uszkodzonymi obiektami. */
-      if(d&&typeof d==="object"&&typeof d.schemaVersion==="number"&&d.schemaVersion>DATA_SCHEMA){UI.toast("❌ Kopia pochodzi z nowszej wersji aplikacji — zaktualizuj aplikację.");return;}
+      if(d&&typeof d==="object"&&typeof d.schemaVersion==="number"&&d.schemaVersion>DATA_SCHEMA){UI.toast("❌ Kopia pochodzi z nowszej wersji aplikacji — zaktualizuj aplikację");return;}
       const err=validateData(d);
-      if(err){UI.toast("❌ Nieprawidłowa kopia: "+err);return;}
+      if(err){console.warn("Kopia odrzucona: "+err);UI.toast("❌ Plik kopii jest uszkodzony lub pochodzi z innej aplikacji");return;}
       const hasComps=d.comps!==undefined;
-      UI.confirm("<b>Kopia"+(d.exportedAt&&!isNaN(new Date(d.exportedAt))?" z "+escq(new Date(d.exportedAt).toLocaleString("pl-PL")):"")+":</b><br>"+d.riders.length+" zawodników · "+(Array.isArray(d.teams)?d.teams.length:0)+" drużyn · "+(hasComps?Object.keys(d.comps).length+" zawodów":"bez historii zawodów")+"<br><br>"+(hasComps?"Przywrócenie kopii zastąpi WSZYSTKIE obecne dane (zawodników, drużyny, listy SGP/SEC/IMP i historię zawodów). Kontynuować?":"Przywrócenie kopii zastąpi obecnych zawodników, drużyny i listy SGP/SEC/IMP. Historia zawodów zostanie zachowana. Kontynuować?"),()=>{
+      UI.confirm("<b>Kopia"+(d.exportedAt&&!isNaN(new Date(d.exportedAt))?" z "+escq(new Date(d.exportedAt).toLocaleString("pl-PL")):"")+":</b><br>"+"Zawodnicy: "+d.riders.length+" · Drużyny: "+(Array.isArray(d.teams)?d.teams.length:0)+" · "+(hasComps?"Zawody: "+Object.keys(d.comps).length:"bez historii zawodów")+"<br><br>"+(hasComps?"Przywrócenie kopii zastąpi WSZYSTKIE obecne dane (zawodników, drużyny, listy SGP/SEC/IMP i historię zawodów). Kontynuować?":"Przywrócenie kopii zastąpi obecnych zawodników, drużyny i listy SGP/SEC/IMP. Historia zawodów zostanie zachowana. Kontynuować?"),()=>{
         /* Sanityzacja tekstów z pliku: znaki kontrolne i limity długości — także po walidacji. */
         d.riders=d.riders.map(r=>cleanText(r,100)).filter(Boolean);
         d.teams=(Array.isArray(d.teams)?d.teams:[]).map(t=>({...t,name:cleanText(t.name,100)||"Drużyna",riders:t.riders.map(r=>cleanText(r,100)).filter(Boolean)}));
@@ -629,11 +629,11 @@ const UI={
             DB.set(DB.metaKey,{riders:oldS.riders,current:oldS.current,settings:oldS.settings,teams:oldS.teams,juniors:oldS.juniors,rosters:oldS.rosters});
           }catch(e2){}
           S=oldS;
-          UI.toast("❌ Import nieudany — dane sprzed importu zostały zachowane.");
+          UI.toast("❌ Import nieudany — dane sprzed importu zostały zachowane");
           renderSaved();
           return;
         }
-        UI.toast("✔ Przywrócono kopię danych.");renderSaved();
+        UI.toast("✔ Przywrócono kopię danych");renderSaved();
       });
     };
     rd.readAsText(f);inp.value="";
@@ -782,7 +782,7 @@ const UI={
     const heats=compHeats(c),h=heats.find(x=>x.n===heatN);
     const base=standings(c,20);const arr=Object.values(base).sort(cmpStats).map(r=>r.num);
     const need20=heats.filter(x=>!x.extra&&x.n<=20).every(x=>x.confirmed);
-    if(!need20&&(c.format>20 || h.extra)){UI.toast("Zatwierdź najpierw biegi 1–20.");return;}
+    if(!need20&&(c.format>20 || h.extra)){UI.toast("Zatwierdź najpierw biegi 1–20");return;}
 
     let pool=[];
     if(h.extra){
@@ -791,7 +791,7 @@ const UI={
       if(heatN<=22) pool=arr.slice(2,10);
       else {
         const h21=heats.find(x=>x.n===21), h22=heats.find(x=>x.n===22);
-        if(!h21.confirmed||!h22.confirmed){UI.toast("Zatwierdź najpierw biegi 21 i 22.");return;}
+        if(!h21.confirmed||!h22.confirmed){UI.toast("Zatwierdź najpierw biegi 21 i 22");return;}
         const w21=Number(Object.entries(heatResults(h21)).find(([,v])=>v.pts===3)?.[0]);
         const w22=Number(Object.entries(heatResults(h22)).find(([,v])=>v.pts===3)?.[0]);
         pool=[arr[0],arr[1],w21,w22].filter(Boolean);
@@ -800,7 +800,7 @@ const UI={
       if(heatN===21) pool=arr.slice(2,6);
       else if(heatN===22){
         const h21=heats.find(x=>x.n===21);
-        if(!h21.confirmed){UI.toast("Zatwierdź najpierw bieg 21.");return;}
+        if(!h21.confirmed){UI.toast("Zatwierdź najpierw bieg 21");return;}
         const top2=(heatFinishOrder(h21)||[]).slice(0,2);
         pool=[...new Set([arr[0],arr[1],...top2])].filter(n=>n!==undefined&&n!==null);
       }
@@ -818,7 +818,7 @@ const UI={
     }
 
     let html="<h3>Wybór zawodnika — bieg "+getHeatLabel(h)+"</h3>";
-    if(!opts.length) html+="<p class='tac muted' >Brak dostępnych zawodników.</p>";
+    if(!opts.length) html+="<p class='tac muted' >Brak dostępnych zawodników</p>";
     else html+=opts.map(n=>"<button class='btn' data-onclick='UI.setOpenRider("+heatN+","+slotIdx+","+n+")'>"+n+" — "+escq(c.mapping[n]||"?")+"</button>").join("");
     html+="<button class='btn mt10' data-onclick='UI.closeModal()'>Anuluj</button>";
     UI.openModal(html);
@@ -849,7 +849,7 @@ const UI={
     const c=cur();const h=compHeats(c).find(x=>x.n===heatN);
     const e=h.entries[slotIdx];
     /* Zabezpieczenie: nie wolno oznaczać wpisu zastępstwa (zagnieżdżone zastępstwo psuje model). */
-    if(e.replOf!==undefined&&e.replOf!==null){UI.toast("Nie można oznaczyć zastępcy — usuń zastępstwo i oznacz ponownie.");return;}
+    if(e.replOf!==undefined&&e.replOf!==null){UI.toast("Nie można oznaczyć zastępcy — usuń zastępstwo i oznacz ponownie");return;}
     const hadMark=!!e.mark;
     if(!mutate(()=>{
       removeRepl(h,slotIdx);
@@ -893,9 +893,9 @@ const UI={
       if(!isBase(e)){riders.push(e.rider);return;}
       if(!e.mark)riders.push(e.rider);
     });
-    if(h.entries.some(e=>isBase(e)&&e.rider===null)){UI.toast("Uzupełnij obsadę wyścigu.");return;}
-    if(riders.some(r=>r===null)){UI.toast("Uzupełnij obsadę wyścigu.");return;}
-    if(new Set(riders).size!==riders.length){UI.toast("Zawodnik nie może jechać dwukrotnie.");return;}
+    if(h.entries.some(e=>isBase(e)&&e.rider===null)){UI.toast("Uzupełnij obsadę wyścigu");return;}
+    if(riders.some(r=>r===null)){UI.toast("Uzupełnij obsadę wyścigu");return;}
+    if(new Set(riders).size!==riders.length){UI.toast("Zawodnik nie może jechać dwukrotnie");return;}
 
     if(!mutate(()=>{normalizeOrder(h);h.confirmed=true;}))return;
     vib();
@@ -952,7 +952,7 @@ const UI={
         delete c.markSeq;
       }))return;
       scheduleRenders();
-      UI.toast("Zresetowano wszystkie wyścigi.");
+      UI.toast("✔ Zresetowano wszystkie wyścigi");
     });
   },
 
@@ -964,7 +964,7 @@ const UI={
     UI._timeHeatN=heatN;
     UI._timeMs=h.time?Math.round(parseFloat(h.time.replace(",","."))*1000):0;
     let html="<h3>Czas biegu "+getHeatLabel(h)+"</h3>";
-    html+="<p class='modal-sub' >Wpisz cyfry</p>";
+    html+="<p class='modal-sub' >Wpisz czas (np. 62400 = 62,400 s)</p>";
     html+="<div class='timedisplay' id='timeVal'>"+fmtHeatTime(UI._timeMs)+"</div>";
     html+="<div class='numpad'>";
     for(let d=1;d<=9;d++)html+="<button class='btn' data-onclick='UI.timeDigit("+d+")'>"+d+"</button>";
@@ -1013,7 +1013,7 @@ const UI={
     const c=cur();if(!c)return;
     const heats=compHeats(c);
     const need20=heats.filter(x=>!x.extra&&x.n<=20).every(x=>x.confirmed);
-    if(!need20){UI.toast("Zatwierdź najpierw biegi 1–20.");return;}
+    if(!need20){UI.toast("Zatwierdź najpierw biegi 1–20");return;}
 
     let html="<h3>Wyścig dodatkowy</h3>";
     html+="<p style='text-align:center;margin-bottom:12px;'>Wybierz liczbę zawodników:</p>";
@@ -1040,7 +1040,7 @@ const UI={
       heats.push({n,extra:true,confirmed:false,order,entries});
     }))return;
     UI.closeModal();scheduleRenders();
-    UI.toast("Dodano wyścig dodatkowy D"+count);
+    UI.toast("✔ Dodano wyścig dodatkowy D"+count);
   },
 
   removeExtraHeat(heatN){
@@ -1048,7 +1048,7 @@ const UI={
     const idx=c.heats.findIndex(x=>x.n===heatN);
     if(idx<0||!c.heats[idx].extra)return;
     const lbl=getHeatLabel(c.heats[idx]);
-    UI.confirm("Usunąć wyścig dodatkowy "+lbl+"? Wszystkie jego wyniki zostaną utracone.",()=>{
+    UI.confirm("Usunąć wyścig dodatkowy "+lbl+"? Wszystkie jego wyniki zostaną usunięte.",()=>{
       if(!mutate(()=>{
         c.heats.splice(idx,1);
         /* Ponumerowanie pozostałych biegów dodatkowych: D1, D2, ... */
@@ -1056,7 +1056,7 @@ const UI={
         c.heats.forEach(h=>{if(h.extra){i++;h.n=100+i;}});
       }))return;
       scheduleRenders();
-      UI.toast("Usunięto wyścig "+lbl+".");
+      UI.toast("✔ Usunięto wyścig "+lbl);
     });
   }
 };
@@ -1065,13 +1065,13 @@ UI.tieRules=function(){
   const c=cur();if(!c)return;
   const lb="font-size:0.8rem;font-weight:800;color:var(--text-muted)";
   UI.openModal("<h3>Remisy w klasyfikacji</h3>"+
-    "<p style='font-size:0.75rem;color:var(--text-muted);text-align:center;margin:0 0 8px;font-weight:700;letter-spacing:0.5px'>DECYDUJĄ BEZPOŚREDNIE POJEDYNKI</p>"+
+    "<p style='font-size:0.75rem;color:var(--text-muted);text-align:center;margin:0 0 8px;font-weight:700;letter-spacing:0.5px'>BEZPOŚREDNIE POJEDYNKI PRZY REMISIE</p>"+
     "<div style='display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 12px'>"+
       "<span style='"+lb+"'>NIE</span>"+
-      "<div class='switch"+(c.h2h?" on":"")+"' id='h2hSwitchM' role='switch' tabindex='0' aria-checked='"+(c.h2h?"true":"false")+"' aria-label='Decydują bezpośrednie pojedynki' data-onclick='UI.toggleH2H(true)'><div class='knob'></div></div>"+
+      "<div class='switch"+(c.h2h?" on":"")+"' id='h2hSwitchM' role='switch' tabindex='0' aria-checked='"+(c.h2h?"true":"false")+"' aria-label='Bezpośrednie pojedynki przy remisie' data-onclick='UI.toggleH2H(true)'><div class='knob'></div></div>"+
       "<span style='"+lb+"'>TAK</span>"+
     "</div>"+
-    "<p style='font-size:0.78rem;color:var(--text-muted);text-align:center;margin:0 0 14px'>Gdy włączone, remisy w punktach rozstrzygają wyniki biegów, w których zremisowani zawodnicy jechali razem. Można to zmienić w każdej chwili — klasyfikacja przelicza się od razu.</p>"+
+    "<p style='font-size:0.78rem;color:var(--text-muted);text-align:center;margin:0 0 14px'>Gdy opcja jest włączona, idealne remisy są rozstrzygane wynikami bezpośrednich pojedynków pomiędzy remisującymi zawodnikami. Można to zmienić w każdej chwili — klasyfikacja zostanie automatycznie zaktualizowana.</p>"+
     "<button class='btn primary' data-onclick='UI.closeModal()'>Gotowe</button>");
 };
 UI.syncH2H=function(){
@@ -1087,9 +1087,9 @@ function emptyState(text,ctaHtml,iconKey){
 function renderRiderLib(){
   const el=$("riderList");
   const series=S.uiSeries;
-  $("ridersTitle").textContent=series?("Zawodnicy — "+series):"Zawodnicy";
+  $("ridersTitle").textContent=series?("ZAWODNICY — "+series):"ZAWODNICY";
   const list=series?(S.rosters[series]||[]):S.riders;
-  if(!list.length){el.innerHTML=emptyState("Brak zawodników na liście.");return;}
+  if(!list.length){el.innerHTML=emptyState("Brak zawodników na liście");return;}
   el.innerHTML=list.map(name=>{
     const gi=S.riders.indexOf(name);
     const nat=nationalOfRider(name);
@@ -1113,7 +1113,7 @@ function renderSaved(){
   if(!ids.length){el.innerHTML=emptyState("Brak zapisanych zawodów. Nowe zawody zaczniesz z ekranu głównego.",null,"next");return;}  el.innerHTML=ids.map(id=>{
     const c=S.comps[id];
     const title=c.league?((c.home&&c.home.name)+" – "+(c.away&&c.away.name)):(c.name||(c.quad?"Czwórmecz":(c.pairs?"Zawody par":("Zawody "+c.format+"-biegowe"))));
-    const meta=c.league?"Mecz ligowy · 15 wyścigów":(c.quad?"Czwórmecz · 20 wyścigów":c.pairs?("Pary · "+(c.format==="pary7"?7:8)+" drużyn"):(c.format+"-biegowe"));
+    const meta=c.league?"Mecz ligowy · 15 wyścigów":(c.quad?"Czwórmecz · 20 wyścigów":c.pairs?("Zawody par · "+(c.format==="pary7"?7:8)+" drużyn"):(c.format+"-biegowe"));
     return "<div class='saved-item'>"+
       "<div class='saved-info'>"+
         "<span class='saved-title'>"+escq(title)+"</span>"+
@@ -1121,7 +1121,7 @@ function renderSaved(){
       "</div>"+
       "<div class='saved-actions'>"+
         "<button class='btn small primary' data-open=\""+escq(id)+"\">Otwórz</button>"+
-        (lsKeys.has(LS+".prestart."+id)?"<button class='btn small secondary' data-prestart=\""+escq(id)+"\">Sprzed startu</button>":"")+
+        (lsKeys.has(LS+".prestart."+id)?"<button class='btn small secondary' data-prestart=\""+escq(id)+"\">Stan przed startem zawodów</button>":"")+
         "<button class='btn small secondary' data-rename=\""+escq(id)+"\">Zmień nazwę</button>"+
         "<button class='btn small danger' data-del=\""+escq(id)+"\">Usuń</button>"+
       "</div>"+
@@ -1134,13 +1134,13 @@ function renderSaved(){
 }
 UI.restorePrestart=function(id){
   const snap=DB.get(LS+".prestart."+id);
-  if(!snap||!snap.comp||snap.comp.id!==id){UI.toast("Brak zapisanego stanu sprzed startu.");return;}
+  if(!snap||!snap.comp||snap.comp.id!==id){UI.toast("Brak zapisanego stanu sprzed startu");return;}
   const when=new Date(snap.savedAt).toLocaleString("pl-PL");
-  UI.confirm("Przywrócić stan zawodów sprzed startu ("+escq(when)+")?<br><small class='muted' >Wszystkie wyniki wpisane po starcie zostaną utracone.</small>",()=>{
+  UI.confirm("Przywrócić stan zawodów sprzed startu ("+escq(when)+")?<br><small class='muted' >Wszystkie wyniki wpisane po starcie zostaną usunięte.</small>",()=>{
     if(!mutate(()=>{S.comps[id]=snap.comp;},true))return;
     try{DB.set(DB.compKey(id),snap.comp);}catch(e){}
     store.remove(LS+".prestart."+id);
-    renderSaved();UI.toast("Przywrócono stan sprzed startu.");
+    renderSaved();UI.toast("✔ Przywrócono stan sprzed startu");
   });
 };
 UI.openComp=function(id){S.current=id;S.settings.lastComp=id;persist();
@@ -1323,7 +1323,7 @@ function riderPicker(opts){
   const names=rpSorted(opts.names);
   let html="<h3>"+escq(opts.title)+"</h3>";
   if(!names.length){
-    html+="<p class='tac muted' >Brak zawodników do wyboru.</p>";
+    html+="<p class='tac muted' >Brak zawodników do wyboru</p>";
   }else{
     const letters=[];names.forEach(n=>{const l=rpLetter(n);if(!letters.includes(l))letters.push(l);});
     const clubOf=n=>{let lg="",nat="";S.teams.forEach(t=>{if(t.riders.includes(n)){if(teamIsNat(t)){if(!nat)nat=t.name;}else if(!lg)lg=t.name;}});return lg||nat;};
@@ -1335,7 +1335,7 @@ function riderPicker(opts){
       "</div><div class='rp-index' id='rpIndex'>"+
       letters.map(l=>"<button type='button' data-letter='"+escq(l)+"'>"+escq(l)+"</button>").join("")+
       "</div></div>";
-    html+="<p id='riderPickEmpty' style='display:none;text-align:center;color:var(--text-muted);margin:8px 0'>Brak wyników.</p>";
+    html+="<p id='riderPickEmpty' style='display:none;text-align:center;color:var(--text-muted);margin:8px 0'>Brak wyników</p>";
   }
   if(opts.clear)html+="<button class='btn danger mt10' id='rpClear' >"+escq(opts.clear.label)+"</button>";
   html+="<button class='btn mt10' data-onclick='UI.closeModal()'>Anuluj</button>";
@@ -1445,7 +1445,7 @@ function validateData(d){
         if(!Array.isArray(h.slots)||h.slots.length!==4)return "zawody "+id+": bieg "+h.n+": błędne pola";
         for(const s of h.slots){
           if(!isObj(s)||!isInt(s.t)||s.t<0||s.t>3||(s.ri!==null&&(!isInt(s.ri)||s.ri<0||s.ri>4))||(s.orig!==null&&s.orig!==undefined&&(!isInt(s.orig)||s.orig<0||s.orig>4)))return "zawody "+id+": bieg "+h.n+": błędny zawodnik";
-          if(!isInt(s.gate)||s.gate<1||s.gate>4)return "zawody "+id+": bieg "+h.n+": błędna bramka";
+          if(!isInt(s.gate)||s.gate<1||s.gate>4)return "zawody "+id+": bieg "+h.n+": błędne pole startowe";
           if(s.subType!==null&&s.subType!==undefined&&s.subType!=="RZ"&&s.subType!=="RT")return "zawody "+id+": bieg "+h.n+": błędny typ zmiany";
           if(s.excl!==null&&s.excl!==undefined&&(typeof s.excl!=="string"||s.excl.length>8))return "zawody "+id+": bieg "+h.n+": błędne oznaczenie";
         }
@@ -1510,7 +1510,7 @@ function validateData(d){
           if(s.subType!==null&&s.subType!==undefined&&(typeof s.subType!=="string"||!["RT","ZZ"].includes(s.subType)))return "zawody "+id+": bieg "+h.n+": błędny typ zmiany";
           if(s.excl!==null&&s.excl!==undefined&&(typeof s.excl!=="string"||s.excl.length>8))return "zawody "+id+": bieg "+h.n+": błędne oznaczenie";
         }
-        if(!Array.isArray(h.order)||h.order.length!==h.slots.length||new Set(h.order).size!==h.slots.length||h.order.some(i=>!isInt(i)||i<0||i>=h.slots.length))return "zawody "+id+": bieg "+h.n+": łędna kolejność";
+        if(!Array.isArray(h.order)||h.order.length!==h.slots.length||new Set(h.order).size!==h.slots.length||h.order.some(i=>!isInt(i)||i<0||i>=h.slots.length))return "zawody "+id+": bieg "+h.n+": błędna kolejność";
         if(h.time!==undefined&&h.time!==null&&(typeof h.time!=="string"||h.time.length>12))return "zawody "+id+": bieg "+h.n+": błędny czas";
       }
       continue;
@@ -1765,9 +1765,9 @@ UI.removeRosterRider=function(name){
 };
 UI.assignRosterRider=function(){
   const series=S.uiSeries;
-  if(!series){UI.toast("Najpierw wybierz serię (np. SGP, SEC).");return;}
+  if(!series){UI.toast("Najpierw wybierz serię (np. SGP, SEC)");return;}
   const pool=S.riders.filter(n=>!(S.rosters[series]||[]).includes(n));
-  if(!pool.length){UI.toast("Wszyscy zawodnicy bazy są już na tej liście.");return;}
+  if(!pool.length){UI.toast("Wszyscy zawodnicy bazy są już na tej liście");return;}
   riderPicker({title:"Przypisz z bazy",names:pool,onPick:nm=>{
     if(!mutate(()=>{if(!S.rosters[series].includes(nm))S.rosters[series].push(nm);}))return;
     UI.closeModal();renderRiderLib();
@@ -1782,7 +1782,7 @@ UI.addTeam=function(fromLeague){
   UI.openModal("<h3>Dodaj drużynę"+(nat?" narodową":"")+"</h3>"+(nat?"":"<p class='modal-sub' >Do nowej drużyny automatycznie zostanie dopisany <b>Zawodnik zastępowany</b> (ZZ).</p>")+"<label for='tn' class='sr-label'>Nazwa drużyny</label><input class='wfull' type='text' id='tn' placeholder='Nazwa drużyny' ><button class='btn primary' id='ok'>Dodaj</button><button class='btn' data-onclick='UI.closeModal()'>Anuluj</button>");
   $("ok").onclick=()=>{
     const v=cleanText($("tn").value,100);if(!v)return;
-    if(S.teams.some(t=>t.name===v&&teamIsNat(t)===nat)){UI.toast("❌ Taka drużyna już istnieje.");return;}
+    if(S.teams.some(t=>t.name===v&&teamIsNat(t)===nat)){UI.toast("❌ Taka drużyna już istnieje");return;}
     if(!mutate(()=>{S.teams.push(nat?{name:v,riders:[],national:true}:{name:v,riders:[LG_ZZ_NAME]});}))return;
     UI.closeModal();
     if(fromLeague){S.uiTeam=S.teams.length-1;LgFromLeague=true;UI.screen("teamDetail");}
@@ -1804,7 +1804,7 @@ UI.editTeam=function(idx){
   };
   $("ok").onclick=()=>{
     const v=cleanText($("tn").value,100);if(!v)return;
-    if(v!==old&&S.teams.some((t,i)=>i!==idx&&t.name===v&&teamIsNat(t)===teamIsNat(S.teams[idx]))){UI.toast("❌ Taka drużyna już istnieje.");return;}
+    if(v!==old&&S.teams.some((t,i)=>i!==idx&&t.name===v&&teamIsNat(t)===teamIsNat(S.teams[idx]))){UI.toast("❌ Taka drużyna już istnieje");return;}
     mutate(()=>{S.teams[idx].name=v;});
     UI.closeModal();refresh();
   };
@@ -1852,7 +1852,7 @@ function renderTeamDetail(){
         "<div class='rl-btns'>"+(gi>=0?"<button class='iconbtn xs' title='Edytuj' aria-label='Edytuj zawodnika' data-tr-edit='"+gi+"'>"+ICON_EDIT+"</button>":"")+
         "<button class='iconbtn xs danger' title='Usuń z drużyny' aria-label='Usuń z drużyny' data-tr-rm='"+escq(name)+"'>"+ICON_X+"</button></div></div>";
     }).join("")+
-    (t.riders.includes(LG_ZZ_NAME)?"<div class='tr-zz'><b>Zawodnik zastępowany (ZZ)</b><br><small>pozycja specjalna w składzie ligowym — nie jest zawodnikiem</small></div>":"");
+    (t.riders.includes(LG_ZZ_NAME)?"<div class='tr-zz'><b>Zawodnik zastępowany (ZZ)</b><br><small>zajmuje miejsce zawodnika, za którego stosowane jest zastępstwo zawodnika</small></div>":"");
   el.querySelectorAll("[data-tr-edit]").forEach(b=>b.onclick=()=>UI.editRider(+b.dataset.trEdit));
   el.querySelectorAll("[data-tr-rm]").forEach(b=>b.onclick=()=>UI.removeTeamRider(b.dataset.trRm));
 }
@@ -1865,7 +1865,7 @@ UI.removeTeamRider=function(name){
 };
 UI.addTeamRider=function(){
   const t=S.teams[S.uiTeam];if(!t)return;
-  UI.openModal("<h3>Dodaj zawodnika</h3><p class='modal-sub' >Drużyna: <b>"+escq(t.name)+"</b> — zawodnik trafi też do wspólnej bazy. Kategorię ustaw przyciskami poniżej: S (senior) lub J (junior)."+(teamIsNat(t)?" W zawodach par podział nie ma znaczenia, ale kategoria obowiązuje w całej bazie (np. w lidze).":"")+"</p>"+
+  UI.openModal("<h3>Dodaj zawodnika</h3><p class='modal-sub' >Drużyna: <b>"+escq(t.name)+"</b> — zawodnik trafi też do wspólnej bazy. Kategorię ustaw przyciskami poniżej: S (Senior) lub J (Junior)."+(teamIsNat(t)?" W zawodach par podział nie ma znaczenia, ale kategoria obowiązuje w całej bazie (np. w lidze).":"")+"</p>"+
     "<label for='tnr' class='sr-label'>Imię i nazwisko</label><input class='wfull' type='text' id='tnr' placeholder='Imię i Nazwisko' >"+lgCatToggleHtml()+
     "<button class='btn primary' id='ok'>Dodaj</button><button class='btn' data-onclick='UI.closeModal()'>Anuluj</button>");
   const isJr=lgBindCatToggle();
@@ -1883,7 +1883,7 @@ UI.addTeamRider=function(){
 UI.assignTeamRider=function(){
   const t=S.teams[S.uiTeam];if(!t)return;
   const pool=S.riders.filter(n=>!t.riders.includes(n));
-  if(!pool.length){UI.toast("Wszyscy zawodnicy bazy są już w tej drużynie.");return;}
+  if(!pool.length){UI.toast("Wszyscy zawodnicy bazy są już w tej drużynie");return;}
   riderPicker({title:"Przypisz z bazy",names:pool,onPick:nm=>{
     if(!mutate(()=>{if(!t.riders.includes(nm))t.riders.push(nm);}))return;
     UI.closeModal();renderTeamDetail();
@@ -1895,7 +1895,7 @@ let LgW=null; /* kreator: {side:'home'|'away', home:{...}, away:{...}} */
 let LgFromLeague=false; /* edycja drużyny otwarta z kreatora meczu — powrót do wyboru drużyn */
 let LgLineupStep=null;
 UI.startLeague=function(){TeamKind="league";LgW={side:"home",home:null,away:null};LgLineupStep=null;UI.screen("lgTeam");};
-UI.cancelLeague=function(){UI.confirm("Porzucić tworzenie meczu?",()=>{LgW=null;LgLineupStep=null;UI.screen("home");});};
+UI.cancelLeague=function(){UI.confirm("Zrezygnować z tworzenia meczu?",()=>{LgW=null;LgLineupStep=null;UI.screen("home");});};
 function renderLgTeamPick(){
   if(!LgW){UI.screen("home");return;}
   const isHome=LgW.side==="home";
@@ -1952,11 +1952,11 @@ function renderLgLineup(){
       "<option value='-1'>Brak zawodnika</option>"+
       rpSorted(pool).map(name=>"<option value='"+all.indexOf(name)+"'"+(cur===name?" selected":"")+">"+escq(name)+"</option>").join("")+
       "</select>"+
-      (cur?"<button class='btn small danger' title='Zdejmij zawodnika z pozycji "+n+"' data-onclick='UI.lgClearLineup("+n+")'>X</button>":"")+
+      (cur?"<button class='btn small danger' title='Usuń zawodnika z pozycji "+n+"' data-onclick='UI.lgClearLineup("+n+")'>X</button>":"")+
       "</div>";
   });
   html+="<div class='lg-hints mt8' >"+
-    "<div>Jeżeli drużyna będzie korzystać z zastępstwa zawodnika (ZZ), umieść w składzie pozycję „Zawodnik zastępowany” na wybranym numerze.</div>"+
+    "<div>Jeżeli drużyna będzie korzystać z zastępstwa zawodnika (ZZ), pod wybranym numerem należy umieścić „Zawodnika zastępowanego”.</div>"+
     "<div>Numery 6–7 / 14–15 mogą zajmować wyłącznie juniorzy.</div></div>";
   $("lgLineupList").innerHTML=html;
 }
@@ -1967,10 +1967,10 @@ UI.lgSetLineup=function(num,val){
   const name=team.riders[+val];
   /* Każdy zawodnik (także Zawodnik zastępowany) tylko raz w składzie. */
   const dup=Object.keys(side.lineup).some(k=>+k!==num&&side.lineup[k]===name);
-  if(dup){UI.toast("❌ Ten zawodnik jest już w składzie pod innym numerem.");renderLgLineup();return;}
+  if(dup){UI.toast("❌ Ten zawodnik jest już w składzie pod innym numerem");renderLgLineup();return;}
   /* 6-8 (goście) i 14-16 (gospodarze) — wyłącznie juniorzy. */
   const juniorOnly=(LgLineupStep==="home"&&(num===14||num===15||num===16))||(LgLineupStep==="away"&&(num===6||num===7||num===8));
-  if(juniorOnly&&!(S.juniors||[]).includes(name)){UI.toast("❌ Pod numer "+num+" można wpisać wyłącznie juniora.");renderLgLineup();return;}
+  if(juniorOnly&&!(S.juniors||[]).includes(name)){UI.toast("❌ Pod numer "+num+" można wpisać wyłącznie juniora");renderLgLineup();return;}
   side.lineup[num]=name;
   renderLgLineup();
 };
@@ -1981,18 +1981,18 @@ UI.lgClearLineup=function(num){
 };
 UI.lgLineupNext=function(){
   if(LgLineupStep==="home"){
-    if(!LgW.home.lineup[9]){UI.toast("Przypisz zawodnika nr 9.");return;}
+    if(!LgW.home.lineup[9]){UI.toast("Przypisz zawodnika nr 9");return;}
     LgLineupStep="away";
     if(!LgW.away)UI.screen("lgTeam");else UI.screen("lgLineup");
     return;
   }
-  if(!LgW.away.lineup[1]){UI.toast("Przypisz zawodnika nr 1.");return;}
+  if(!LgW.away.lineup[1]){UI.toast("Przypisz zawodnika nr 1");return;}
   /* Walidacja: 6-8 / 14-16 tylko juniorzy (jeśli obsadzone). */
   const badJr=[["home",14],["home",15],["home",16],["away",6],["away",7],["away",8]].find(([tk,n])=>{
     const nm=LgW[tk].lineup[n];
     return nm&&!(S.juniors||[]).includes(nm);
   });
-  if(badJr){UI.toast("❌ Nr "+badJr[1]+" ("+(badJr[0]==="home"?"gospodarze":"goście")+") — wyłącznie junior.");LgLineupStep=badJr[0];UI.screen("lgLineup");return;}
+  if(badJr){UI.toast("❌ Nr "+badJr[1]+" ("+(badJr[0]==="home"?"gospodarze":"goście")+") — wyłącznie junior");LgLineupStep=badJr[0];UI.screen("lgLineup");return;}
   const c=newLeagueComp(LgW);
   if(!mutate(()=>{
     S.comps[c.id]=c;S.current=c.id;S.settings.lastComp=c.id;
@@ -2271,7 +2271,7 @@ UI.lgPromptZZ=function(heatIdx,slotIdx,teamKey,cands,rt){
   const zzNum=h.slots[slotIdx].num;
   UI.announce("Zastępstwo — ZZ",
     "Bieg "+h.n+": w składzie pod numerem <b>"+zzNum+"</b> jedzie <b>Zawodnik zastępowany</b>."+
-    " Za chwilę wybierzesz, kto pojedzie w jego miejsce."+(rt.length?" Drużyna przegrywa o 6+ pkt, więc dostępna jest też <b>RT</b>.":""),
+    " Za chwilę wybierzesz, kto pojedzie w jego miejsce."+(rt.length?" Drużyna przegrywa co najmniej 6 punktami, więc dostępna jest też <b>RT</b>.":""),
     ()=>{
       const us=lgUsage(m);
       const lab=t=>"<div style='font-size:0.72rem;color:var(--text-muted);text-align:center;margin:8px 0 4px'>"+t+"</div>";
@@ -2285,7 +2285,7 @@ UI.lgPromptZZ=function(heatIdx,slotIdx,teamKey,cands,rt){
         });
       }
       if(rt.length){
-        html+=lab("RT — rezerwa taktyczna (strata 6+ pkt)");
+        html+=lab("RT — rezerwa taktyczna (strata co najmniej 6 pkt)");
         rt.forEach(n=>{
           const rec=us[n]||{starts:0,usedRT:false,usedZZ:false};
           const left=5+(rec.usedZZ?1:0)-rec.starts;
@@ -2417,7 +2417,7 @@ UI.lgNominateShow=function(){
     need=Math.min(2,plan.cap+plan.below.length);
     LgNom.tieSet=plan.tie.slice();LgNom.cap=plan.cap;
     if(plan.forced.length)note=(plan.forced.length===1?"Zawodnik przydzielony z urzędu do biegu 15: ":"Zawodnicy przydzieleni z urzędu do biegu 15: ")+plan.forced.map(nm).join(", ")+".";
-    if(plan.cap>0)note+=" Remis punktowy "+plan.tie.length+" zawodników ("+plan.tie.join(", ")+"). Do biegu 14 możesz nominować "+plan.cap+" z nich.";
+    if(plan.cap>0)note+=" Remis punktowy (zawodników: "+plan.tie.length+"): "+plan.tie.join(", ")+". Do biegu 14 możesz nominować "+plan.cap+" z nich.";
   }else{
     const ch=LgNom.picks.filter(p=>p.tk===tk&&p.n===14).map(p=>p.riders).flat();
     cands=plan.avail.filter(x=>(plan.locked.includes(x)||plan.tie.includes(x))&&!ch.includes(x));
@@ -2462,7 +2462,7 @@ UI.lgNominateToggle=function(x){
   if(LgNom.sel.includes(x))LgNom.sel=LgNom.sel.filter(v=>v!==x);
   else if(LgNom.sel.length<LgNom.need){
     if(LgNom.n===14&&LgNom.tieSet.includes(x)&&LgNom.sel.filter(v=>LgNom.tieSet.includes(v)).length>=LgNom.cap){
-      UI.toast("Z remisu możesz nominować do biegu 14 najwyżej "+LgNom.cap+".");return;
+      UI.toast("Z remisu możesz nominować do biegu 14 najwyżej "+LgNom.cap);return;
     }
     LgNom.sel=[...LgNom.sel,x];
   }
@@ -2514,8 +2514,8 @@ UI.lgNominateBack=function(){
 UI.lgRenominate=function(){
   const c=cur();const m=lgm();if(!c||!m)return;
   const h14=m.heats[13],h15=m.heats[14];
-  if(!m.heats.slice(0,13).every(h=>h.confirmed)){UI.toast("Nominacje są dostępne po zatwierdzeniu biegów 1–13.");return;}
-  if(h14.confirmed||h15.confirmed){UI.toast("Najpierw zresetuj bieg 14 i 15 — nominacje można zmienić tylko przed ich zatwierdzeniem.");return;}
+  if(!m.heats.slice(0,13).every(h=>h.confirmed)){UI.toast("Nominacje są dostępne po zatwierdzeniu biegów 1–13");return;}
+  if(h14.confirmed||h15.confirmed){UI.toast("Najpierw zresetuj bieg 14 i 15 — nominacje można zmienić tylko przed ich zatwierdzeniem");return;}
   UI.confirm("Ponownie wybrać nominowanych zawodników do biegów 14 i 15?<br><small class='muted' >Obecne obsady tych biegów zostaną wyczyszczone.</small>",()=>{
     const preMatch=JSON.stringify(m); /* stan sprzed czyszczenia — rollback dla „Anuluj” */
     if(!mutate(()=>{
@@ -2556,8 +2556,8 @@ UI.lgMoveSlot=function(heatIdx,slotIdx,dir){
 UI.lgConfirmHeat=function(heatIdx){
   const m=lgm();const h=m.heats[heatIdx];
   const fo=lgFirstOpenIdx(m);
-  if(fo!==heatIdx&&fo>=0){UI.toast("Najpierw zatwierdź bieg "+m.heats[fo].n+".");return;}
-  if(h.slots.some(s=>s.num==null)){UI.toast("Wybierz zawodników do biegu nominowanego.");return;}
+  if(fo!==heatIdx&&fo>=0){UI.toast("Najpierw zatwierdź bieg "+m.heats[fo].n);return;}
+  if(h.slots.some(s=>s.num==null)){UI.toast("Wybierz zawodników do biegu nominowanego");return;}
   /* Bezwzględne zabezpieczenie: „Zawodnik zastępowany” NIGDY nie może zostać
      zatwierdzony jako jadący bez wybranego zastępstwa ZZ. */
   for(const s of h.slots){
@@ -2566,7 +2566,7 @@ UI.lgConfirmHeat=function(heatIdx){
     if(lgIsZZRider(s.num,tk)){
       /* Gdy nie ma żadnego dostępnego kandydata na ZZ, nie blokujemy zatwierdzenia. */
       if(lgZZCandidates(tk,heatIdx).length===0&&lgZZRtCandidates(tk,heatIdx,s.num).length===0)continue;
-      UI.toast("Bieg "+h.n+": pod numerem "+s.num+" jedzie Zawodnik zastępowany — wybierz najpierw zastępstwo.");
+      UI.toast("Bieg "+h.n+": pod numerem "+s.num+" jedzie Zawodnik zastępowany — wybierz najpierw zastępstwo");
       return;
     }
   }
@@ -2575,7 +2575,7 @@ UI.lgConfirmHeat=function(heatIdx){
        Nie można zatwierdzić biegu 14, dopóki skład na bieg 15 nie jest obsadzony. */
     const h15=m.heats[heatIdx+1];
     if(h15&&h15.slots.some(s=>s.num==null)){
-      UI.toast("Najpierw nominuj skład do biegu 15 — nominacje do biegów 14 i 15 zapadają razem.");
+      UI.toast("Najpierw nominuj skład do biegu 15 — nominacje do biegów 14 i 15 odbywają się przed startem wyścigu 14");
       return;
     }
   }
@@ -2589,12 +2589,12 @@ UI.lgConfirmHeat=function(heatIdx){
       if(s.num==null||s.subType)continue; /* rezerwy (RZ/RT/ZZ) wg zwykłych zasad */
       const tk=lgTeamOfHelmet(s.helmet);
       if(!mains[tk].has(s.num)){
-        UI.toast("Bieg "+h.n+": w nominowanych jadą tylko zawodnicy z pozycji 1–5 / 9–13.");
+        UI.toast("Bieg "+h.n+": w wyścigach nominowanych jadą tylko zawodnicy z pozycji 1–5 / 9–13");
         return;
       }
       if(other){
         const dup=other.slots.find(x=>x.num===s.num&&!x.subType&&lgTeamOfHelmet(x.helmet)===tk);
-        if(dup){UI.toast("Bieg "+h.n+": zawodnik nr "+s.num+" jedzie już w biegu "+other.n+" (dozwolone tylko jako rezerwa RT).");return;}
+        if(dup){UI.toast("Bieg "+h.n+": zawodnik nr "+s.num+" jedzie już w biegu "+other.n+" (dozwolone tylko jako rezerwa RT)");return;}
       }
     }
   }
@@ -2684,7 +2684,7 @@ UI.lgReservePrompt=function(heatIdx,slotIdx){
   const btn=(type,ok,txt)=>ok
     ?"<button class='btn primary' data-onclick='UI.lgReservePick("+heatIdx+","+slotIdx+",\""+type+"\")'>"+txt+"</button>"
     :"<button class='btn op4' disabled >"+txt+"</button>";
-  UI.openModal("<h3>Rezerwa?</h3><p class='modal-sub' >Bieg "+h.n+" — symbol <b>"+escq(s.excl)+"</b>. Czy przewidujesz rezerwę?</p>"+
+  UI.openModal("<h3>Rezerwa?</h3><p class='modal-sub' >Bieg "+h.n+" — symbol <b>"+escq(s.excl)+"</b>.</p>"+
     btn("RZ",rzOk,"RZ — rezerwa zwykła")+
     btn("RT",rtOk,"RT — rezerwa taktyczna")+
     "<button class='btn' data-onclick='UI.closeModal()'>Bez rezerwy</button>");
@@ -2697,7 +2697,7 @@ UI.lgReservePick=function(heatIdx,slotIdx,type){
   const exclNum=s.num!=null?s.num:s.origNum;
   const us=lgUsage(m);
   const cands=lgEligible(teamKey,exclNum,type,heatIdx);
-  if(!cands.length){UI.toast("Brak dostępnych zawodników na "+type+".");return;}
+  if(!cands.length){UI.toast("Brak dostępnych zawodników na "+type);return;}
   let html="<h3>Wybierz zawodnika ("+type+")</h3><p class='modal-sub' >Kto wjedzie w biegu "+h.n+"?</p>";
   cands.forEach(n=>{
     const rec=us[n]||{starts:0,usedRT:false,usedZZ:false};
@@ -2726,7 +2726,7 @@ UI.lgNomSlotOpen=function(heatIdx,slotIdx){
   const tk=lgTeamOfHelmet(s.helmet);
   const KASK={C:"czerwonym",N:"niebieskim",B:"białym","Ż":"żółtym"};
   let html="<h3>Bieg "+h.n+" — kask "+KASK[s.helmet]+"</h3>"+
-    "<p class='modal-sub' >Kto pojedzie w tym kasku? Drugi zawodnik drużyny dostanie pozostały kask.</p>";
+    "<p class='modal-sub' >Kto pojedzie w tym kasku?</p>";
   lgNomPool(heatIdx,tk).forEach(n=>{
     html+="<button class='btn tn' data-onclick='UI.lgPickNominated("+heatIdx+","+slotIdx+","+n+")'>"+n+" — "+escq(lgRiderName(n))+"</button>";
   });
@@ -2767,7 +2767,7 @@ UI.lgSetPart=function(part,n){
     }))return;
     lgRender();
   };
-  if(touched)UI.confirm("Zmiana zestawu dla biegów "+lbl+" wyzeruje wyniki i zmiany zapisane w tych biegach. Kontynuować?",go);
+  if(touched)UI.confirm("Zmiana zestawu dla biegów "+lbl+" wyzeruje wyniki i zmiany zawodników zapisane w tych biegach. Kontynuować?",go);
   else go();
 };
 /* Czas biegu — numpad (ostatnie 3 cyfry = milisekundy), obsługa klawiatury fizycznej. */
@@ -2776,7 +2776,7 @@ UI.lgEditTime=function(heatIdx){
   const h=lgm().heats[heatIdx];
   LgTime={heatIdx,ms:h.time?Math.round(parseFloat(h.time.replace(",","."))*1000):0};
   let html="<h3>Czas biegu "+h.n+"</h3>"+
-    "<p class='modal-sub' >Wpisz cyfry</p>"+
+    "<p class='modal-sub' >Wpisz czas (np. 62400 = 62,400 s)</p>"+
     "<div class='timedisplay' id='lgTimeVal'>"+fmtHeatTime(LgTime.ms)+"</div><div class='numpad'>";
   for(let d=1;d<=9;d++)html+="<button class='btn' data-onclick='UI.lgTimeDigit("+d+")'>"+d+"</button>";
   html+="<button class='btn secondary' data-onclick='UI.lgTimeBackspace()'>&#9003;</button>"+
@@ -2834,7 +2834,7 @@ UI.lgView=function(v){
 UI.lgScrollToNext=function(){
   const m=lgm();if(!m)return;
   const i=lgFirstOpenIdx(m);
-  if(i<0){UI.toast("Wszystkie biegi zostały zatwierdzone.");return;}
+  if(i<0){UI.toast("✔ Wszystkie biegi zostały zatwierdzone");return;}
   const el=$("lgheat-"+m.heats[i].n);
   if(el&&el.scrollIntoView)el.scrollIntoView({behavior:"smooth",block:"start"});
 };
@@ -2951,10 +2951,10 @@ function lgSlotMenuHtml(heatIdx,slotIdx){
     LG_EXCL_CODES.map(code=>"<button class='btn small "+(curExcl===code?"primary":"secondary")+"' data-onclick='UI.lgSetExcl("+heatIdx+","+slotIdx+",\""+code+"\")'>"+code+"</button>").join("")+
     "</div>";
   if(curExcl){
-    html+="<div class='lg-hints'><div>Po wybraniu -, T, U/-, W2 pojawi się pytanie o rezerwę.</div>"+
+    html+="<div class='lg-hints'><div>Po wybraniu jednego z symboli: -, T, U/-, W2 — pojawi się pytanie o rezerwę.</div>"+
       "<div>ZZ — automatycznie, gdy w biegu jedzie Zawodnik zastępowany.</div></div>";
   }else{
-    html+="<div class='lg-hints'><div>Wskaż symbol wykluczenia — dla -, T, U/-, W2 pojawi się pytanie o rezerwę.</div></div>";
+    html+="<div class='lg-hints'><div>Wskaż symbol wykluczenia. Po wybraniu jednego z symboli: -, T, U/-, W2 — pojawi się pytanie o rezerwę.</div></div>";
   }
   html+="</div>";
   return html;
@@ -3209,7 +3209,7 @@ UI.startPairs=function(n){
   PmW={n,kind:"national",scoring:"4320",finals:n===7,slots:new Array(n).fill(null),rost:{},step:0};
   UI.screen("pmSetup");
 };
-UI.cancelPairs=function(){UI.confirm("Porzucić tworzenie zawodów?",()=>{PmW=null;UI.screen("home");});};
+UI.cancelPairs=function(){UI.confirm("Zrezygnować z tworzenia zawodów?",()=>{PmW=null;UI.screen("home");});};
 UI.pmSetCfg=function(k,v){
   if(!PmW)return;
   if(k==="scoring"&&PM_PTS[v])PmW.scoring=v;
@@ -3220,7 +3220,7 @@ UI.pmSetCfg=function(k,v){
 function renderPmSetup(){
   if(!PmW){UI.screen("home");return;}
   const w=PmW,rr=PM_SCHED[w.n].length;
-  $("pmSetupTitle").textContent="PARY — "+w.n+" DRUŻYN";
+  $("pmSetupTitle").textContent="ZAWODY PAR — "+w.n+" DRUŻYN";
   const opt=(on,txt,act)=>"<button class='btn small "+(on?"primary":"secondary")+"' data-onclick='"+act+"'>"+txt+"</button>";
   const nat=w.kind!=="league",inKind=t=>teamIsNat(t)===nat;
   let html="<div class='lg-setbar'><span>DRUŻYNY</span>"+
@@ -3238,7 +3238,7 @@ function renderPmSetup(){
       "<select class='grow'  "+(cu!==null?"disabled":"")+" data-onchange='UI.pmSetTeam("+i+",this.value)'>"+
       "<option value='-1'>Wybierz drużynę</option>"+
       pool.map(o=>"<option value='"+o.ti+"'"+(cu===o.ti?" selected":"")+">"+escq(o.t.name)+"</option>").join("")+"</select>"+
-      (cu!==null?"<button class='btn small danger' title='Zdejmij drużynę z pozycji "+pmLetter(i)+"' data-onclick='UI.pmClearTeam("+i+")'>X</button>":"")+"</div>";
+      (cu!==null?"<button class='btn small danger' title='Usuń drużynę z pozycji "+pmLetter(i)+"' data-onclick='UI.pmClearTeam("+i+")'>X</button>":"")+"</div>";
   }
   html+="<div class='divider' style='margin:14px 4px 10px'></div>"+
     "<p class='pm-seclab'>ZASADY PUNKTACJI</p>"+
@@ -3248,22 +3248,22 @@ function renderPmSetup(){
     "<div class='lg-setbar'><span>BARAŻ I FINAŁ</span>"+
     opt(w.finals,"TAK","UI.pmSetCfg(\"finals\",\"1\")")+
     opt(!w.finals,"NIE","UI.pmSetCfg(\"finals\",\"0\")")+"</div>"+
-    "<div class='lg-hints' style='margin:0 4px 12px'><div>Po "+rr+" biegach: baraż drużyn z miejsc 2–3, potem finał (1. miejsce kontra zwycięzca barażu). Bez tej opcji wygrywa drużyna z największą sumą punktów.</div></div>";
+    "<div class='lg-hints' style='margin:0 4px 12px'><div>Po "+rr+" biegach: baraż drużyn z miejsc 2–3, potem finał (1. miejsce kontra zwycięzca barażu). Bez tej opcji wygrywa drużyna z największą sumą punktów po zasadniczej części zawodów.</div></div>";
   $("pmSetupBody").innerHTML=html;
 }
 UI.pmSetTeam=function(i,val){
   if(!PmW)return;
   if(val==="-1"){PmW.slots[i]=null;renderPmSetup();return;}
   const idx=+val;
-  if(PmW.slots.includes(idx)){UI.toast("❌ Ta drużyna jest już wybrana.");renderPmSetup();return;}
+  if(PmW.slots.includes(idx)){UI.toast("❌ Ta drużyna jest już wybrana");renderPmSetup();return;}
   PmW.slots[i]=idx;renderPmSetup();
 };
 UI.pmClearTeam=function(i){if(!PmW)return;PmW.slots[i]=null;renderPmSetup();};
 UI.pmSetupNext=function(){
   const w=PmW;if(!w)return;
-  if(w.slots.some(x=>x===null)){UI.toast("Wybierz wszystkie drużyny ("+w.n+").");return;}
+  if(w.slots.some(x=>x===null)){UI.toast("Wybierz wszystkie drużyny ("+w.n+")");return;}
   const bad=w.slots.map(i=>S.teams[i]).find(t=>!t||pmReal(t).length<2);
-  if(bad){UI.toast("❌ Drużyna "+(bad.name||"")+" ma mniej niż 2 zawodników.");return;}
+  if(bad){UI.toast("❌ Drużyna "+(bad.name||"")+" ma mniej niż 2 zawodników");return;}
   w.slots.forEach((ti,i)=>{
     if(!w.rost[i]||w.rost[i].team!==ti){
       const rs=pmReal(S.teams[ti]);
@@ -3289,9 +3289,9 @@ function renderPmLineup(){
       "<select class='grow'  "+(cu?"disabled":"")+" data-onchange='UI.pmSetRider("+k+",this.value)'>"+
       "<option value='-1'>Brak zawodnika</option>"+
       pool.map(n=>"<option value='"+team.riders.indexOf(n)+"'"+(cu===n?" selected":"")+">"+escq(n)+"</option>").join("")+"</select>"+
-      (cu?"<button class='btn small danger' title='Zdejmij zawodnika' data-onclick='UI.pmClearRider("+k+")'>X</button>":"")+"</div>";
+      (cu?"<button class='btn small danger' title='Usuń zawodnika' data-onclick='UI.pmClearRider("+k+")'>X</button>":"")+"</div>";
   });
-  html+="<div class='lg-hints mt8' ><div>Drużyna "+(i+1)+" z "+w.n+". Numery 1 i 2 jadą w biegach, R (rezerwa) może zastąpić dowolnego kolegę w dowolnym biegu.</div></div>";
+  html+="<div class='lg-hints mt8' ><div>Drużyna "+(i+1)+" z "+w.n+". Numery 1 i 2 jadą w biegach, R (rezerwa) może zastąpić dowolnego zawodnika w wybranym biegu.</div></div>";
   $("pmLineupBody").innerHTML=html;
 }
 UI.pmSetRider=function(k,val){
@@ -3300,7 +3300,7 @@ UI.pmSetRider=function(k,val){
   if(!team)return;
   if(val==="-1"){ro[k]=null;renderPmLineup();return;}
   const name=team.riders[+val];
-  if(!name||ro.some((n,j)=>j!==k&&n===name)){UI.toast("❌ Ten zawodnik jest już w składzie.");renderPmLineup();return;}
+  if(!name||ro.some((n,j)=>j!==k&&n===name)){UI.toast("❌ Ten zawodnik jest już w składzie");renderPmLineup();return;}
   ro[k]=name;renderPmLineup();
 };
 UI.pmClearRider=function(k){const w=PmW;if(!w)return;w.rost[w.step].r[k]=null;renderPmLineup();};
@@ -3312,7 +3312,7 @@ UI.pmLineupBack=function(){
 UI.pmLineupNext=function(){
   const w=PmW;if(!w)return;
   const ro=w.rost[w.step].r;
-  if(!ro[0]||!ro[1]){UI.toast("Przypisz zawodników nr 1 i nr 2.");return;}
+  if(!ro[0]||!ro[1]){UI.toast("Przypisz zawodników nr 1 i nr 2");return;}
   if(w.step<w.n-1){w.step++;renderPmLineup();window.scrollTo(0,0);return;}
   UI.pmLaunch();
 };
@@ -3320,7 +3320,7 @@ UI.pmLaunch=function(){
   const w=PmW;if(!w)return;
   UI.openModal("<h3>Nazwa zawodów</h3><input class='mb12' type='text' id='pmName' placeholder='np. Speedway of Nations w Toruniu' ><button class='btn primary' id='pmNameOk'>Zapisz i rozpocznij</button><button class='btn' id='pmNameSkip'>Domyślna nazwa</button>");
   const fin=v=>{
-    const c=pmNewComp(w,cleanText(v,80)||("Pary — "+w.n+" drużyn"));
+    const c=pmNewComp(w,cleanText(v,80)||("Zawody par — "+w.n+" drużyn"));
     if(!mutate(()=>{S.comps[c.id]=c;S.current=c.id;S.settings.lastComp=c.id;},true))return;
     prestartSnapshot(c);
     PmW=null;UI.closeModal();UI.screen("pairs");
@@ -3362,14 +3362,14 @@ UI.pmReservePrompt=function(hi,si){
   const c=pmc();if(!c)return;
   const h=c.pm.heats[hi],s=h.slots[si];
   if(!s.excl||!pmEligible(c,h,si).length)return;
-  UI.openModal("<h3>Rezerwa?</h3><p class='modal-sub' >Bieg "+escq(pmLabel(h))+" — symbol <b>"+escq(s.excl)+"</b>. Czy wjeżdża rezerwa?</p>"+
+  UI.openModal("<h3>Rezerwa?</h3><p class='modal-sub' >Bieg "+escq(pmLabel(h))+" — symbol <b>"+escq(s.excl)+"</b>.</p>"+
     "<button class='btn primary tn' data-onclick='UI.pmPickSub("+hi+","+si+")'>"+escq(pmName(c,s.t,2))+" (rezerwa)</button>"+
     "<button class='btn' data-onclick='UI.closeModal()'>Bez rezerwy</button>");
 };
 UI.pmPickSub=function(hi,si){
   const c=pmc();if(!c||!pmEditable(c,hi))return;
   const h=c.pm.heats[hi],s=h.slots[si];
-  if(!pmEligible(c,h,si).length){UI.toast("Rezerwa jest niedostępna w tym biegu.");return;}
+  if(!pmEligible(c,h,si).length){UI.toast("Rezerwa jest niedostępna w tym biegu");return;}
   if(!mutate(()=>{
     s.exclWas=s.excl||s.exclWas||null;
     s.ri=2;s.subType="RZ";s.excl=null;h.menuOpen=null;
@@ -3391,7 +3391,7 @@ UI.pmUndoSub=function(hi,si){
 UI.pmSwapSides=function(hi){
   const c=pmc();if(!c||!pmEditable(c,hi))return;
   const h=c.pm.heats[hi];
-  if(h.slots.some(s=>s.excl||s.subType)){UI.toast("Najpierw cofnij wykluczenia i zastępstwa w tym biegu.");return;}
+  if(h.slots.some(s=>s.excl||s.subType)){UI.toast("Najpierw cofnij wykluczenia i zastępstwa w tym biegu");return;}
   if(!mutate(()=>{const a=h.a;h.a=h.b;h.b=a;h.slots=pmBuildSlots(h.a,h.b);h.order=[0,1,2,3];h.menuOpen=null;}))return;
   pmRenderHeatOnly(hi);
 };
@@ -3401,15 +3401,15 @@ UI.pmSwapHelmets=function(hi,side){
   const h=c.pm.heats[hi];
   if(!(h.extra||(c.cfg.finals&&h.n>pmRR(c))))return;
   const p=side===0?[0,2]:[1,3];
-  if(p.some(i=>h.slots[i].excl||h.slots[i].subType)){UI.toast("Najpierw cofnij wykluczenie i zastępstwo w tej drużynie.");return;}
+  if(p.some(i=>h.slots[i].excl||h.slots[i].subType)){UI.toast("Najpierw cofnij wykluczenie i zastępstwo w tej drużynie");return;}
   if(!mutate(()=>{const t=h.slots[p[0]];h.slots[p[0]]=h.slots[p[1]];h.slots[p[1]]=t;h.order=[0,1,2,3];h.menuOpen=null;}))return;
   pmRenderHeatOnly(hi);
 };
 UI.pmConfirmHeat=function(hi){
   const c=pmc();if(!c)return;
   const h=c.pm.heats[hi],fo=pmFirstOpen(c);
-  if(fo!==hi&&fo>=0){UI.toast("Najpierw zatwierdź bieg "+pmLabel(c.pm.heats[fo])+".");return;}
-  if(!pmReady(h)||h.slots.some(s=>s.t==null||s.ri==null)){UI.toast("Drużyny tego biegu nie są jeszcze ustalone.");return;}
+  if(fo!==hi&&fo>=0){UI.toast("Najpierw zatwierdź bieg "+pmLabel(c.pm.heats[fo]));return;}
+  if(!pmReady(h)||h.slots.some(s=>s.t==null||s.ri==null)){UI.toast("Drużyny tego biegu nie są jeszcze ustalone");return;}
   if(!mutate(()=>{h.score=pmCompute(c,h);h.confirmed=true;h.menuOpen=null;pmSyncFinals(c);}))return;
   vib();
   pmRender();
@@ -3466,7 +3466,7 @@ UI.pmEditTime=function(hi){
   const h=c.pm.heats[hi];
   LgTime={heatIdx:hi,ms:h.time?Math.round(parseFloat(h.time.replace(",","."))*1000):0};
   let html="<h3>Czas biegu "+escq(pmLabel(h))+"</h3>"+
-    "<p class='modal-sub' >Wpisz cyfry</p>"+
+    "<p class='modal-sub' >Wpisz czas (np. 62400 = 62,400 s)</p>"+
     "<div class='timedisplay' id='lgTimeVal'>"+fmtHeatTime(LgTime.ms)+"</div><div class='numpad'>";
   for(let d=1;d<=9;d++)html+="<button class='btn' data-onclick='UI.lgTimeDigit("+d+")'>"+d+"</button>";
   html+="<button class='btn secondary' data-onclick='UI.lgTimeBackspace()'>&#9003;</button>"+
@@ -3492,14 +3492,14 @@ UI.pmTimeSave=function(){
 /* + Bieg dodatkowy — na samym końcu zawodów (np. run-off o miejsce); nie wlicza się do tabeli. */
 UI.pmPromptExtra=function(){
   const c=pmc();if(!c)return;
-  if(c.pm.heats.some(h=>!h.confirmed)){UI.toast("Zatwierdź najpierw wszystkie biegi.");return;}
+  if(c.pm.heats.some(h=>!h.confirmed)){UI.toast("Zatwierdź najpierw wszystkie biegi");return;}
   PmExtraFirst=null;pmExtraModal();
 };
 function pmExtraModal(){
   const c=pmc();if(!c)return;
   const first=PmExtraFirst;
   let html="<h3>Bieg dodatkowy</h3><p class='modal-sub' >"+
-    (first==null?"Wybierz drużynę z polami A+C (czerwony, niebieski):":"Wybierz rywala (pola B+D — biały, żółty):")+"</p>";
+    (first==null?"Wybierz drużynę z polami A+C (czerwony, niebieski):":"Wybierz przeciwników (pola B+D — biały, żółty):")+"</p>";
   c.pm.teams.forEach((t,i)=>{
     if(i===first)return;
     html+="<button class='btn tn' data-onclick='UI.pmExtraPick("+i+")'>"+pmLetter(i)+" — "+escq(t.name)+"</button>";
@@ -3515,14 +3515,14 @@ UI.pmExtraPick=function(i){
   const count=c.pm.heats.filter(h=>h.extra).length+1;
   if(!mutate(()=>{c.pm.heats.push(pmNewHeat(100+count,a,b,true));pmSyncFinals(c);}))return;
   UI.closeModal();pmRender();
-  UI.toast("Dodano bieg dodatkowy D"+count);
+  UI.toast("✔ Dodano bieg dodatkowy D"+count);
   const el=$("pmheat-"+(100+count));
   if(el)setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"start"}),60);
 };
 UI.pmRemoveExtra=function(hi){
   const c=pmc();if(!c)return;
   const h=c.pm.heats[hi];if(!h||!h.extra)return;
-  UI.confirm("Usunąć bieg dodatkowy "+escq(pmLabel(h))+"? Wszystkie jego wyniki zostaną utracone.",()=>{
+  UI.confirm("Usunąć bieg dodatkowy "+escq(pmLabel(h))+"? Wszystkie jego wyniki zostaną usunięte.",()=>{
     if(!mutate(()=>{
       c.pm.heats.splice(hi,1);
       let i=0;c.pm.heats.forEach(x=>{if(x.extra){i++;x.n=100+i;}});
@@ -3545,7 +3545,7 @@ UI.pmView=function(v){
 UI.pmScrollNext=function(){
   const c=pmc();if(!c)return;
   const i=pmFirstOpen(c);
-  if(i<0){UI.toast("Wszystkie biegi zostały zatwierdzone.");return;}
+  if(i<0){UI.toast("✔ Wszystkie biegi zostały zatwierdzone");return;}
   const el=$("pmheat-"+c.pm.heats[i].n);
   if(el)el.scrollIntoView({behavior:"smooth",block:"start"});
 };
@@ -3708,7 +3708,7 @@ function pmMenuHtml(c,hi,si){
   }
   html+="<div class='sublabel'>Wykluczenie</div><div class='mrow'>"+
     LG_EXCL_CODES.map(code=>"<button class='btn small "+(s.excl===code?"primary":"secondary")+"' data-onclick='UI.pmSetExcl("+hi+","+si+",\""+code+"\")'>"+code+"</button>").join("")+"</div>"+
-    "<div class='lg-hints'><div>Po wybraniu -, T, U/-, W2 pojawi się pytanie o rezerwę.</div></div></div>";
+    "<div class='lg-hints'><div>Po wybraniu jednego z symboli: -, T, U/-, W2 — pojawi się pytanie o rezerwę.</div></div></div>";
   return html;
 }
 function pmScorebarHtml(c){
@@ -3800,19 +3800,19 @@ function qdPtsBefore(c,hi){
 /* Zwraca tekst błędu albo null. RZ: jedzie rezerwowy (nr 5). RT: może jechać każdy zawodnik drużyny (ri). */
 function qdSubCheck(c,hi,si,type,ri){
   const h=c.qd.heats[hi],s=h.slots[si],tm=c.qd.teams[s.t];
-  if(s.orig==null)return "Brak zawodnika do zastąpienia.";
+  if(s.orig==null)return "Brak zawodnika do zastąpienia";
   const u=qdUsage(c,s.t,hi);
   if(type==="RT"){
-    if(h.n>16)return "Rezerwa taktyczna nie jest dozwolona w biegach 17–20.";
+    if(h.n>16)return "Rezerwa taktyczna nie jest dozwolona w biegach 17–20";
     const p=qdPtsBefore(c,hi),lead=Math.max(...p);
     if(lead-p[s.t]<6)return "Rezerwa taktyczna: drużyna musi tracić do lidera co najmniej 6 pkt (teraz "+(lead-p[s.t])+").";
     if(ri==null)return null;
-    if(ri===s.orig||!tm.riders[ri])return "Nieprawidłowy zawodnik.";
-    if(u[ri].rt>=1)return "Ten zawodnik jechał już jako rezerwa taktyczna.";
+    if(ri===s.orig||!tm.riders[ri])return "Nieprawidłowy zawodnik";
+    if(u[ri].rt>=1)return "Ten zawodnik jechał już jako rezerwa taktyczna";
   }else{
-    if(s.orig===4)return "Rezerwowy nie może zastąpić samego siebie.";
-    if(!tm.riders[4])return "Drużyna nie ma zawodnika rezerwowego (nr 5).";
-    if(u[4].own>=5)return "Rezerwowy ma już 5 przejazdów.";
+    if(s.orig===4)return "Rezerwowy nie może zastąpić samego siebie";
+    if(!tm.riders[4])return "Drużyna nie ma zawodnika rezerwowego (nr 5)";
+    if(u[4].own>=5)return "Rezerwowy wystartował już 5 razy";
   }
   return null;
 }
@@ -3825,12 +3825,12 @@ function qdNomOn(c,hi){const h=c.qd.heats[hi];return !!h&&!h.extra&&h.n>16&&!h.c
 /* Czy zawodnik k drużyny t może być nominowany do biegu hi — tekst błędu albo null. */
 function qdNomCheck(c,hi,t,k){
   const tm=c.qd.teams[t];
-  if(k===4)return "Rezerwowy jedzie w biegach 17\u201320 tylko jako rezerwa zwyk\u0142a (RZ).";
-  if(!tm.riders[k])return "Brak zawodnika.";
+  if(k===4)return "Rezerwowy jedzie w biegach 17\u201320 tylko jako rezerwa zwyk\u0142a (RZ)";
+  if(!tm.riders[k])return "Brak zawodnika";
   const u=qdUsage(c,t,hi);
   let n=u[k].own;
   c.qd.heats.forEach((h,i)=>{if(i!==hi&&!h.extra&&h.n>16&&!h.confirmed&&h.slots[t].orig===k)n++;});
-  if(n>=5)return "Ma już 5 przejazdów.";
+  if(n>=5)return "Ma już 5 startów";
   return null;
 }
 /* Drużyny, które mogą teraz nominować: wszystkie do pierwszej niekompletnej włącznie (wg kolejności wyboru). */
@@ -3884,7 +3884,7 @@ UI.startQuad=function(){
   QdW={kind:"national",slots:[null,null,null,null],cols:[0,1,2,3],rost:{},step:0};
   UI.screen("qdSetup");
 };
-UI.cancelQuad=function(){UI.confirm("Porzucić tworzenie zawodów?",()=>{QdW=null;UI.screen("home");});};
+UI.cancelQuad=function(){UI.confirm("Zrezygnować z tworzenia zawodów?",()=>{QdW=null;UI.screen("home");});};
 UI.qdSetKind=function(v){
   if(!QdW||(v!=="national"&&v!=="league")||QdW.kind===v)return;
   QdW.kind=v;QdW.slots=[null,null,null,null];QdW.rost={};renderQdSetup();
@@ -3911,7 +3911,7 @@ function renderQdSetup(){
       "<select class='grow'  "+(cu!==null?"disabled":"")+" data-onchange='UI.qdSetTeam("+i+",this.value)'>"+
       "<option value='-1'>Wybierz drużynę</option>"+
       pool.map(o=>"<option value='"+o.ti+"'"+(cu===o.ti?" selected":"")+">"+escq(o.t.name)+"</option>").join("")+"</select>"+
-      (cu!==null?"<button class='btn small danger' title='Zdejmij drużynę' data-onclick='UI.qdClearTeam("+i+")'>X</button>":"")+"</div>";
+      (cu!==null?"<button class='btn small danger' title='Usuń drużynę' data-onclick='UI.qdClearTeam("+i+")'>X</button>":"")+"</div>";
   }
   $("qdSetupBody").innerHTML=html;
 }
@@ -3926,15 +3926,15 @@ UI.qdSetTeam=function(i,val){
   if(!QdW)return;
   if(val==="-1"){QdW.slots[i]=null;renderQdSetup();return;}
   const idx=+val;
-  if(QdW.slots.includes(idx)){UI.toast("❌ Ta drużyna jest już wybrana.");renderQdSetup();return;}
+  if(QdW.slots.includes(idx)){UI.toast("❌ Ta drużyna jest już wybrana");renderQdSetup();return;}
   QdW.slots[i]=idx;renderQdSetup();
 };
 UI.qdClearTeam=function(i){if(!QdW)return;QdW.slots[i]=null;renderQdSetup();};
 UI.qdSetupNext=function(){
   const w=QdW;if(!w)return;
-  if(w.slots.some(x=>x===null)){UI.toast("Wybierz wszystkie cztery drużyny.");return;}
+  if(w.slots.some(x=>x===null)){UI.toast("Wybierz wszystkie cztery drużyny");return;}
   const bad=w.slots.map(i=>S.teams[i]).find(t=>!t||qdReal(t).length<4);
-  if(bad){UI.toast("❌ Drużyna "+(bad.name||"")+" ma mniej niż 4 zawodników.");return;}
+  if(bad){UI.toast("❌ Drużyna "+(bad.name||"")+" ma mniej niż 4 zawodników");return;}
   w.slots.forEach((ti,i)=>{
     if(!w.rost[i]||w.rost[i].team!==ti){
       const rs=qdReal(S.teams[ti]);
@@ -3960,9 +3960,9 @@ function renderQdLineup(){
       "<select class='grow'  "+(cu?"disabled":"")+" data-onchange='UI.qdSetRider("+k+",this.value)'>"+
       "<option value='-1'>Brak zawodnika</option>"+
       pool.map(n=>"<option value='"+team.riders.indexOf(n)+"'"+(cu===n?" selected":"")+">"+escq(n)+"</option>").join("")+"</select>"+
-      (cu?"<button class='btn small danger' title='Zdejmij zawodnika' data-onclick='UI.qdClearRider("+k+")'>X</button>":"")+"</div>";
+      (cu?"<button class='btn small danger' title='Usuń zawodnika' data-onclick='UI.qdClearRider("+k+")'>X</button>":"")+"</div>";
   });
-  html+="<div class='lg-hints mt8' ><div>Drużyna "+(i+1)+" z 4. Numery 1–4 jadą w biegach, R (nr 5, rezerwa) może zastąpić dowolnego kolegę. Rezerwa jest opcjonalna.</div></div>";
+  html+="<div class='lg-hints mt8' ><div>Drużyna "+(i+1)+" z 4. Numery 1–4 jadą w biegach, R (nr 5, rezerwa) może zastąpić dowolnego zawodnika z drużyny.</div></div>";
   $("qdLineupBody").innerHTML=html;
 }
 UI.qdSetRider=function(k,val){
@@ -3971,7 +3971,7 @@ UI.qdSetRider=function(k,val){
   if(!team)return;
   if(val==="-1"){ro[k]=null;renderQdLineup();return;}
   const name=team.riders[+val];
-  if(!name||ro.some((n,j)=>j!==k&&n===name)){UI.toast("❌ Ten zawodnik jest już w składzie.");renderQdLineup();return;}
+  if(!name||ro.some((n,j)=>j!==k&&n===name)){UI.toast("❌ Ten zawodnik jest już w składzie");renderQdLineup();return;}
   ro[k]=name;renderQdLineup();
 };
 UI.qdClearRider=function(k){const w=QdW;if(!w)return;w.rost[w.step].r[k]=null;renderQdLineup();};
@@ -3983,7 +3983,7 @@ UI.qdLineupBack=function(){
 UI.qdLineupNext=function(){
   const w=QdW;if(!w)return;
   const ro=w.rost[w.step].r;
-  if(!ro[0]||!ro[1]||!ro[2]||!ro[3]){UI.toast("Przypisz zawodników nr 1–4.");return;}
+  if(!ro[0]||!ro[1]||!ro[2]||!ro[3]){UI.toast("Przypisz zawodników nr 1–4");return;}
   if(w.step<3){w.step++;renderQdLineup();window.scrollTo(0,0);return;}
   UI.qdLaunch();
 };
@@ -4050,7 +4050,7 @@ UI.qdReservePick=function(hi,si,type){
   if(e){UI.toast(e);return;}
   const u=qdUsage(c,s.t,hi);
   const cands=(type==="RZ"?[4]:[0,1,2,3,4].filter(k=>k!==s.orig)).filter(k=>tm.riders[k]&&!qdSubCheck(c,hi,si,type,k));
-  if(!cands.length){UI.toast("Brak dostępnych zawodników na "+type+".");return;}
+  if(!cands.length){UI.toast("Brak dostępnych zawodników na "+type);return;}
   let html="<h3>Wybierz zawodnika ("+type+")</h3><p class='modal-sub' >Kto wjedzie w biegu "+escq(qdLabel(h))+"?</p>";
   cands.forEach(k=>{
     html+="<button class='btn tn' data-onclick='UI.qdSub("+hi+","+si+",\""+type+"\","+k+")'>"+escq(tm.riders[k])+" <small class='op7' >(pozostałe starty: "+Math.max(0,5-u[k].own)+")</small></button>";
@@ -4061,7 +4061,7 @@ UI.qdReservePick=function(hi,si,type){
 UI.qdNomOpen=function(hi,t){
   const c=qdc();if(!c||!qdNomOn(c,hi))return;
   const h=c.qd.heats[hi],tm=c.qd.teams[t],s=h.slots[t];
-  if(!qdNomAllowed(c,t)){UI.toast("Najpierw wybiera: "+c.qd.teams[qdNomFirst(c)].name+".");return;}
+  if(!qdNomAllowed(c,t)){UI.toast("Najpierw wybiera: "+c.qd.teams[qdNomFirst(c)].name);return;}
   let html="<h3>Bieg "+escq(qdLabel(h))+" — "+escq(tm.name)+"</h3><p class='modal-sub' >Kto wjedzie w tym biegu?</p>";
   const u=qdUsage(c,t,hi);
   [0,1,2,3].filter(k=>tm.riders[k]).forEach(k=>{
@@ -4121,8 +4121,8 @@ UI.qdUndoSub=function(hi,si){
 UI.qdConfirmHeat=function(hi){
   const c=qdc();if(!c)return;
   const h=c.qd.heats[hi],fo=qdFirstOpen(c);
-  if(fo!==hi&&fo>=0){UI.toast("Najpierw zatwierdź bieg "+qdLabel(c.qd.heats[fo])+".");return;}
-  if(!qdPlayable(c,hi)){UI.toast("Najpierw ustal nominacje biegów 17–20.");return;}
+  if(fo!==hi&&fo>=0){UI.toast("Najpierw zatwierdź bieg "+qdLabel(c.qd.heats[fo]));return;}
+  if(!qdPlayable(c,hi)){UI.toast("Najpierw ustal nominacje biegów 17–20");return;}
   QdNomEdit=false;
   if(!mutate(()=>{h.score=qdCompute(h);h.confirmed=true;h.menuOpen=null;}))return;
   vib();
@@ -4181,7 +4181,7 @@ UI.qdEditTime=function(hi){
   const h=c.qd.heats[hi];
   LgTime={heatIdx:hi,ms:h.time?Math.round(parseFloat(h.time.replace(",","."))*1000):0};
   let html="<h3>Czas biegu "+escq(qdLabel(h))+"</h3>"+
-    "<p class='modal-sub' >Wpisz cyfry</p>"+
+    "<p class='modal-sub' >Wpisz czas (np. 62400 = 62,400 s)</p>"+
     "<div class='timedisplay' id='lgTimeVal'>"+fmtHeatTime(LgTime.ms)+"</div><div class='numpad'>";
   for(let d=1;d<=9;d++)html+="<button class='btn' data-onclick='UI.lgTimeDigit("+d+")'>"+d+"</button>";
   html+="<button class='btn secondary' data-onclick='UI.lgTimeBackspace()'>&#9003;</button>"+
@@ -4218,7 +4218,7 @@ UI.qdView=function(v){
 UI.qdScrollNext=function(){
   const c=qdc();if(!c)return;
   const i=qdFirstOpen(c);
-  if(i<0){UI.toast("Wszystkie biegi zostały zatwierdzone.");return;}
+  if(i<0){UI.toast("✔ Wszystkie biegi zostały zatwierdzone");return;}
   const el=$("qdheat-"+c.qd.heats[i].n);
   if(el)el.scrollIntoView({behavior:"smooth",block:"start"});
 };
@@ -4418,7 +4418,7 @@ UI.nextHeat=function(){
   const c=cur();if(!c)return;
   const hs=compHeats(c);
   const next=hs.find(x=>!x.confirmed&&!x.extra)||hs.find(x=>!x.confirmed);
-  if(!next){UI.toast("Wszystkie wyścigi zostały zatwierdzone.");return;}
+  if(!next){UI.toast("✔ Wszystkie wyścigi zostały zatwierdzone");return;}
   const el=$("heat-"+next.n);
   if(el)el.scrollIntoView({behavior:"smooth",block:"start"});
 };
@@ -4472,8 +4472,8 @@ function bdPlan(table,fresh){
   /* fresh: plan liczony względem PUSTEJ bazy (tryb „zastąp”); zachowujemy tylko nazwy istniejących serii rozgrywek. */
   const B=fresh?{riders:[],juniors:[],teams:[],rosters:Object.fromEntries(Object.keys(S.rosters).map(k=>[k,[]]))}:S;
   const plan={fresh:!!fresh,errors:[],warns:[],newRiders:[],catChanges:[],leagueMoves:[],natMoves:[],newTeams:[],newSeries:[],seriesAdds:0,seriesAddList:[],ops:[],rows:0,same:0};
-  if(table.length<2){plan.errors.push("Plik nie zawiera danych (potrzebny nagłówek i co najmniej jeden wiersz).");return plan;}
-  if(table.length-1>BD_MAX_ROWS){plan.errors.push("Zbyt wiele wierszy (limit "+BD_MAX_ROWS+").");return plan;}
+  if(table.length<2){plan.errors.push("Plik nie zawiera danych (potrzebny nagłówek i co najmniej jeden wiersz)");return plan;}
+  if(table.length-1>BD_MAX_ROWS){plan.errors.push("Zbyt wiele wierszy (limit "+BD_MAX_ROWS+")");return plan;}
   const head=table[0].map(bdKey);
   const idx=(...names)=>head.findIndex(h=>names.includes(h));
   const cFirst=idx("imie","imiona"),cLast=idx("nazwisko"),cFull=idx("zawodnik","imieinazwisko");
@@ -4481,7 +4481,7 @@ function bdPlan(table,fresh){
   const cLeague=idx("druzynaligowa","klub","druzyna","druzynaklubowa","ligowa");
   const cNat=idx("druzynanarodowa","kadra","reprezentacja","narodowa");
   const cSer=head.map((h,i)=>/^(rozgrywki\d*|serie|seria)$/.test(h)?i:-1).filter(i=>i>=0);
-  if((cFirst<0||cLast<0)&&cFull<0){plan.errors.push("Brak kolumn „Imię” i „Nazwisko” w nagłówku.");return plan;}
+  if((cFirst<0||cLast<0)&&cFull<0){plan.errors.push("Brak kolumn „Imię” i „Nazwisko” w nagłówku");return plan;}
   const known=new Map();B.riders.forEach(n=>known.set(bdKey(n),n));
   const leagueTeams=new Map(),natTeams=new Map();
   B.teams.forEach(t=>{(teamIsNat(t)?natTeams:leagueTeams).set(bdKey(t.name),t.name);});
@@ -4491,31 +4491,31 @@ function bdPlan(table,fresh){
     const row=table[r],line=r+1,get=i=>i<0?"":cleanText(String(row[i]||"").replace(/^'(?=[=+\-@])/,""),100);
     let first=get(cFirst),last=get(cLast);
     if(cFull>=0&&(!first||!last)){const sp=bdSplitName(get(cFull));first=first||sp.first;last=last||sp.last;}
-    if(!first||!last){plan.warns.push("Wiersz "+line+": brak imienia lub nazwiska — pominięty.");continue;}
+    if(!first||!last){plan.warns.push("Wiersz "+line+": brak imienia lub nazwiska — pominięty");continue;}
     const name=normName(first+" "+last);
     const k=bdKey(name);
     let jr=null;
     const js=get(cJS);
-    if(js){const jk=bdKey(js);if(jk==="j"||jk==="junior"||jk==="mlodziezowiec"||jk==="m")jr=true;else if(jk==="s"||jk==="senior")jr=false;else plan.warns.push("Wiersz "+line+" ("+name+"): nieznana kategoria „"+js+"” (oczekiwane J lub S) — pominięta.");}
+    if(js){const jk=bdKey(js);if(jk==="j"||jk==="junior"||jk==="mlodziezowiec"||jk==="m")jr=true;else if(jk==="s"||jk==="senior")jr=false;else plan.warns.push("Wiersz "+line+" ("+name+"): nieznana kategoria „"+js+"” (oczekiwane J lub S) — pominięta");}
     const series=[];
     cSer.forEach(i=>{get(i).split(/[;,\/|\s]+/).forEach(t=>{t=t.trim();if(t&&!bdIsNone(t))series.push(t.toUpperCase());});});
     /* Nadmiarowe komórki za nagłówkiem (np. „IMP; SGP” wpisane bez cudzysłowu przy separatorze „;”) liczą się jako kolejne serie. */
     if(cSer.length&&cSer[cSer.length-1]===head.length-1)row.slice(head.length).forEach(x=>{cleanText(x,100).split(/[;,\/|\s]+/).forEach(t=>{t=t.trim();if(t&&!bdIsNone(t))series.push(t.toUpperCase());});});
     const lg=get(cLeague),nt=get(cNat);
     const prev=seen.get(k);
-    if(prev){plan.warns.push("Wiersz "+line+": "+name+" występuje ponownie — dane scalone z wcześniejszym wierszem.");
+    if(prev){plan.warns.push("Wiersz "+line+": "+name+" występuje ponownie — dane scalone z wcześniejszym wierszem");
       if(jr!==null)prev.jr=jr;if(lg&&!bdIsNone(lg))prev.lg=lg;if(nt&&!bdIsNone(nt))prev.nt=nt;series.forEach(s=>{if(!prev.series.includes(s))prev.series.push(s);});continue;}
     seen.set(k,{name,key:k,jr,lg:(lg&&!bdIsNone(lg))?lg:"",nt:(nt&&!bdIsNone(nt))?nt:"",series,line});
   }
   plan.rows=seen.size;
-  if(fresh&&!seen.size){plan.errors.push("Plik nie zawiera żadnego poprawnego zawodnika — baza nie zostanie zastąpiona.");return plan;}
+  if(fresh&&!seen.size){plan.errors.push("Plik nie zawiera żadnego poprawnego zawodnika — baza nie zostanie zastąpiona");return plan;}
   let nRiders=B.riders.length;const newTeamNames={l:new Set(),n:new Set()},newSer=new Set();
   seen.forEach(d=>{
     const existing=known.get(d.key);
     const name=existing||d.name;
     const isNew=!existing;
     if(isNew){plan.newRiders.push(name);nRiders++;}
-    else if(existing!==d.name&&bdKey(existing)===d.key&&existing.toLowerCase()!==d.name.toLowerCase())plan.warns.push("„"+d.name+"” dopasowano do istniejącego zawodnika „"+existing+"”.");
+    else if(existing!==d.name&&bdKey(existing)===d.key&&existing.toLowerCase()!==d.name.toLowerCase())plan.warns.push("„"+d.name+"” dopasowano do istniejącego zawodnika „"+existing+"”");
     let changed=isNew;
     const op={name,isNew,jr:d.jr,lg:null,nt:null,series:[]};
     const curJr=(B.juniors||[]).includes(name);
@@ -4535,16 +4535,16 @@ function bdPlan(table,fresh){
     d.series.forEach(sr=>{
       const sk=bdKey(sr);let key=rosterKeys.get(sk);
       if(!key){
-        if(sr==="INNE"){plan.warns.push(name+": seria „INNE” nie jest już obsługiwana — pominięta.");return;}
-        if(sr.length>10||/[^A-Z0-9ĄĆĘŁŃÓŚŹŻ_-]/.test(sr)){plan.warns.push(name+": nieprawidłowa nazwa serii „"+sr+"” — pominięta.");return;}
+        if(sr==="INNE"){plan.warns.push(name+": seria „INNE” nie jest już obsługiwana — pominięta");return;}
+        if(sr.length>10||/[^A-Z0-9ĄĆĘŁŃÓŚŹŻ_-]/.test(sr)){plan.warns.push(name+": nieprawidłowa nazwa serii „"+sr+"” — pominięta");return;}
         key=sr;rosterKeys.set(sk,key);newSer.add(key);plan.newSeries.push(key);
       }
       if(!(B.rosters[key]||[]).includes(name)&&!op.series.includes(key)){op.series.push(key);plan.seriesAdds++;plan.seriesAddList.push(name+" → "+key);changed=true;}
     });
     if(changed)plan.ops.push(op);else plan.same++;
   });
-  if(nRiders>IMPORT_LIMITS.riders)plan.errors.push("Po imporcie baza miałaby "+nRiders+" zawodników (limit "+IMPORT_LIMITS.riders+").");
-  if(B.teams.length+plan.newTeams.length>200)plan.errors.push("Zbyt wiele drużyn po imporcie (limit 200).");
+  if(nRiders>IMPORT_LIMITS.riders)plan.errors.push("Po imporcie liczba zawodników w bazie ("+nRiders+") przekroczyłaby limit ("+IMPORT_LIMITS.riders+")");
+  if(B.teams.length+plan.newTeams.length>200)plan.errors.push("Zbyt wiele drużyn po imporcie (limit 200)");
   return plan;
 }
 function bdApply(plan){
@@ -4583,13 +4583,13 @@ function bdSnap(){return JSON.stringify({riders:S.riders,juniors:S.juniors||[],t
 function bdRestore(snap){
   const d=JSON.parse(snap);
   if(mutate(()=>{S.riders=d.riders;S.juniors=d.juniors;S.teams=d.teams;S.rosters=d.rosters;if(d.applied)S.settings.starterApplied=d.applied;else delete S.settings.starterApplied;})){
-    LgW=null;PmW=null;QdW=null;renderSaved();try{renderRiderLib();}catch(e){}UI.toast("↩ Przywrócono poprzednią bazę.");
+    LgW=null;PmW=null;QdW=null;renderSaved();try{renderRiderLib();}catch(e){}UI.toast("✔ Przywrócono poprzednią bazę");
   }
 }
 function bdWipe(){S.riders=[];S.juniors=[];S.teams=[];Object.keys(S.rosters).forEach(k=>{S.rosters[k]=[];});}
 function bdPreview(buf,title,silent,hash,fresh){
   const text=bdDecode(buf);
-  if(text===null){if(!silent)UI.toast("❌ Nie udało się odczytać pliku.");return;}
+  if(text===null){if(!silent)UI.toast("❌ Nie udało się odczytać pliku");return;}
   const table=bdParseTable(text);
   const plan=bdPlan(table,fresh);
   if(plan.errors.length){if(!silent)UI.openModal("<h3>"+escq(title)+"</h3><p style='text-align:center;color:var(--danger-fg)'>"+plan.errors.map(escq).join("<br>")+"</p><button class='btn' data-onclick='UI.closeModal()'>Zamknij</button>");return;}
@@ -4598,8 +4598,8 @@ function bdPreview(buf,title,silent,hash,fresh){
   const modeBtn=(id,label,on)=>"<button class='btn"+(on?" primary":"")+"' id='"+id+"' style='flex:1;margin:0'>"+label+"</button>";
   let html="<h3>"+escq(title)+" — podgląd</h3>"+
     (silent?"":"<div style='display:flex;gap:6px;margin-bottom:8px'>"+modeBtn("bdmMerge","Scal z moją bazą",!fresh)+modeBtn("bdmFresh","Zastąp (od zera)",!!fresh)+"</div>")+
-    "<p style='text-align:center;font-size:0.85rem;margin:0'>Wierszy w pliku: <b>"+plan.rows+"</b>. "+(fresh?"Nowa baza: <b>"+plan.ops.length+"</b> zawodników":"Do zmiany: <b>"+plan.ops.length+"</b>"+(plan.same?" · bez zmian: "+plan.same:""))+"</p>"+
-    (fresh?"<p style='text-align:center;font-size:0.85rem;margin:6px 0 0;color:var(--danger-fg)'>Obecna baza zostanie usunięta: <b>"+S.riders.length+"</b> zawodników, <b>"+S.teams.length+"</b> drużyn.</p>":"")+
+    "<p style='text-align:center;font-size:0.85rem;margin:0'>Wierszy w pliku: <b>"+plan.rows+"</b>. "+(fresh?"Nowa baza — zawodnicy: <b>"+plan.ops.length+"</b>":"Do zmiany: <b>"+plan.ops.length+"</b>"+(plan.same?" · bez zmian: "+plan.same:""))+"</p>"+
+    (fresh?"<p style='text-align:center;font-size:0.85rem;margin:6px 0 0;color:var(--danger-fg)'>Obecna baza zostanie usunięta (zawodnicy: <b>"+S.riders.length+"</b>, drużyny: <b>"+S.teams.length+"</b>)</p>":"")+
     "<div style='max-height:50vh;overflow:auto;margin:8px 0'>"+
     bdList("Nowi zawodnicy",plan.newRiders)+bdList("Nowe drużyny",plan.newTeams)+bdList("Nowe serie rozgrywek",plan.newSeries)+
     (fresh?"":bdList("Zmiana klubu",plan.leagueMoves)+bdList("Zmiana drużyny narodowej",plan.natMoves)+bdList("Zmiana kategorii J/S",plan.catChanges)+bdList("Dopisani do serii",plan.seriesAddList))+
@@ -4614,21 +4614,21 @@ function bdPreview(buf,title,silent,hash,fresh){
     if(plan.fresh){LgW=null;PmW=null;QdW=null;}
     if(hash)mutate(()=>{S.settings.starterApplied=hash;});
     UI.closeModal();renderSaved();try{renderRiderLib();}catch(e){}
-    rtShow((plan.fresh?"Baza zastąpiona: ":"Zaimportowano: ")+plan.ops.length+" zawodników",()=>bdRestore(snap));
+    rtShow((plan.fresh?"✔ Baza zastąpiona — zawodników: ":"✔ Zaimportowano zawodników: ")+plan.ops.length,()=>bdRestore(snap));
   };
 }
 UI.baseClear=function(){
-  if(!S.riders.length&&!S.teams.length){UI.toast("Baza jest już pusta.");return;}
+  if(!S.riders.length&&!S.teams.length){UI.toast("Baza jest już pusta");return;}
   UI.confirm("Wyczyścić bazę zawodników?<br><small class='muted' >Usunięte zostaną zawodnicy ("+S.riders.length+"), drużyny ("+S.teams.length+") i składy serii. Zapisane zawody zostają bez zmian. Można cofnąć.</small>",()=>{
     const snap=bdSnap();
     if(!mutate(bdWipe))return;
     LgW=null;PmW=null;QdW=null;renderSaved();try{renderRiderLib();}catch(e){}
-    rtShow("Baza wyczyszczona",()=>bdRestore(snap));
+    rtShow("✔ Baza wyczyszczona",()=>bdRestore(snap));
   });
 };
 UI.baseImport=function(inp){
   const f=inp.files[0];if(!f)return;
-  if(f.size>IMPORT_LIMITS.bytes){UI.toast("❌ Plik jest zbyt duży (limit 5 MB).");inp.value="";return;}
+  if(f.size>IMPORT_LIMITS.bytes){UI.toast("❌ Plik jest zbyt duży (limit 5 MB)");inp.value="";return;}
   const rd=new FileReader();
   rd.onload=()=>bdPreview(rd.result,"Import zawodników",false);
   rd.readAsArrayBuffer(f);inp.value="";
@@ -4639,7 +4639,7 @@ function bdFetchStarter(){
 }
 UI.baseLoadStarter=function(){
   bdFetchStarter().then(buf=>bdPreview(buf,"Baza zawodników",false,bdHash(buf)))
-    .catch(e=>{const m=/^http (\d+)/.exec(String(e&&e.message));UI.toast(m?"❌ Nie udało się pobrać bazy (serwer odpowiedział błędem "+m[1]+").":"❌ Nie udało się pobrać bazy (sprawdź połączenie).");});
+    .catch(e=>{const m=/^http (\d+)/.exec(String(e&&e.message));UI.toast(m?"❌ Nie udało się pobrać bazy (serwer odpowiedział błędem "+m[1]+")":"❌ Nie udało się pobrać bazy (sprawdź połączenie)");});
 };
 function bdBanner(buf,hash){
   const b=document.createElement("div");b.className="upd-banner";b.setAttribute("role","status");
@@ -4705,7 +4705,7 @@ UI.baseExportSheet=function(){
         const last=S.settings&&S.settings.lastBackup;
         if(n&&(!last||Date.now()-last>30*864e5)&&!(S.settings&&S.settings.backupNagAt&&Date.now()-S.settings.backupNagAt<7*864e5)){
           mutate(()=>{S.settings.backupNagAt=Date.now();});
-          UI.toast("💾 Zapisz kopię danych (Ustawienia) — minął ponad miesiąc od ostatniej.");
+          UI.toast("💾 Zapisz kopię danych (Ustawienia) — minął ponad miesiąc od ostatniej");
         }
       });
     }catch(e){}
@@ -4781,7 +4781,7 @@ function rtQuad(c,hi){
   const h=c.qd.heats[hi],tb=qdTable(c);
   const undo=()=>{UI.qdEditHeat(hi);rtScroll("qdheat-"+h.n);};
   if(qdFirstOpen(c)<0){
-    if(qdEq(tb[0],tb[1])){rtShow("Remis o 1. miejsce — bieg dodatkowy",undo);return;}
+    if(qdEq(tb[0],tb[1])){rtShow("Remis na 1. miejscu — bieg dodatkowy",undo);return;}
     rtShow("Koniec zawodów · wygrywa "+c.qd.teams[tb[0].t].name+" ("+tb[0].pts+" pkt)",undo);return;
   }
   rtShow({rows:h.order.map(si=>{const t=h.slots[si].t,sc=h.score.pts[t];return [c.qd.teams[t].name,sc,tb.find(r=>r.t===t).pts];})},undo);
@@ -4806,7 +4806,7 @@ function rtIndividual(c,h){
     const msg=String((ev&&(ev.message||(ev.reason&&ev.reason.message)))||"");
     if(msg.indexOf("ResizeObserver")>=0)return;
     const now=Date.now();if(now-last<5000)return;last=now;
-    try{UI.toast("⚠ Wystąpił nieoczekiwany błąd. Ostatnio zapisane dane nie zostały zmienione.");}catch(e){}
+    try{UI.toast("⚠ Wystąpił nieoczekiwany błąd. Ostatnio zapisane dane nie zostały zmienione");}catch(e){}
   };
   window.addEventListener("error",onErr);
   window.addEventListener("unhandledrejection",onErr);

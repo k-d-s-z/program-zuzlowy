@@ -6,7 +6,7 @@
 <!-- Polityka bezpiecze&#324;stwa tre&#347;ci: brak zewn&#281;trznych skrypt&#243;w, brak po&#322;&#261;cze&#324; sieciowych poza w&#322;asnym hostem,
      obrazy tylko data:, czcionki tylko systemowe. Skrypt i arkusz stylów wyłącznie z własnego hosta (app.js, app.css) — skrypty inline i bloki &lt;style&gt; są zablokowane; connect-src 'self'. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src 'none'; img-src data: 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Program &#380;u&#380;lowy</title>
+<title>Speedway Program</title>
 
 <!-- Typografia: wy&#322;&#261;cznie czcionki systemowe (zero po&#322;&#261;cze&#324; sieciowych) -->
 
@@ -21,7 +21,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="&#379;u&#380;el">
+<meta name="apple-mobile-web-app-title" content="Speedway Program">
 
 <link rel="stylesheet" href="./app.css">
 <link rel="stylesheet" href="./theme-jasny.css">
@@ -33,9 +33,9 @@
 <!-- ============ EKRAN G&#321;&#211;WNY ============ -->
 <section id="home" class="screen on">
   <div style="display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 0 4px;flex-wrap:wrap">
-    <img src="./home-rider.png" width="96" height="96" alt="Program żużlowy" style="flex-shrink:0">
+    <img src="./home-rider.png" width="96" height="96" alt="Speedway Program" style="flex-shrink:0">
     <div class="home-sep" style="width:2px;align-self:stretch;min-height:56px;background:linear-gradient(180deg,transparent,#e2e8f0 20%,#e2e8f0 80%,transparent);flex-shrink:0"></div>
-    <div class="home-title" style="background:linear-gradient(180deg,#f8fafc 0%,#cbd5e1 55%,#94a3b8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;letter-spacing:2px;font-size:1.05rem;line-height:1.35;text-transform:uppercase;text-shadow:0 2px 6px rgba(0,0,0,0.5)">Program<br>&#380;u&#380;lowy</div>
+    <div class="home-title" style="background:linear-gradient(180deg,#f8fafc 0%,#cbd5e1 55%,#94a3b8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;letter-spacing:2px;font-size:1.05rem;line-height:1.35;text-transform:uppercase;text-shadow:0 2px 6px rgba(0,0,0,0.5)">Speedway<br>Program</div>
   </div>
   <div class="chk-strip"></div>
   <div class="card">
@@ -50,7 +50,7 @@
 
 <!-- ZAWODNICY -->
 <section id="riders" class="screen">
-  <div class="topbar"><button class="iconbtn" title="Wr&#243;&#263;" data-onclick="UI.screen('people')"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button><h2 class="grow" id="ridersTitle">Zawodnicy</h2></div>
+  <div class="topbar"><button class="iconbtn" title="Wr&#243;&#263;" data-onclick="UI.screen('people')"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button><h2 class="grow" id="ridersTitle">ZAWODNICY</h2></div>
   <div class="card">
     <button class="btn primary" data-onclick="UI.addRosterRider()">+ Dodaj zawodnika</button>
     <button class="btn" data-onclick="UI.assignRosterRider()">Przypisz z bazy</button>
@@ -63,7 +63,7 @@
   <div class="topbar"><button class="iconbtn" title="Wr&#243;&#263;" data-onclick="UI.screen('home')"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button><h2>USTAWIENIA</h2></div>
   
   <div class="card">
-    <h3>USTAWIENIA APLIKACJI</h3>
+    <h3>WYGLĄD I DANE</h3>
     <div style="display:flex;gap:6px;margin-top:4px">
       <span style="align-self:center;font-size:0.75rem;color:var(--text-muted);flex:1;font-weight:700">ROZMIAR CZCIONKI:</span>
       <button class="btn small" id="fontS" data-onclick="UI.setFont('S')">S</button>
@@ -84,7 +84,7 @@
 
   <div class="card">
     <h3>BAZA ZAWODNIK&#211;W Z ARKUSZA</h3>
-    <p style="font-size:0.75rem;color:var(--text-muted);margin:0 0 8px;text-align:center">Plik CSV/TSV/TXT: Imi&#281; &#183; Nazwisko &#183; J/S &#183; Dru&#380;yna ligowa &#183; Dru&#380;yna narodowa &#183; Rozgrywki. Import tylko dopisuje i zmienia przypisania.</p>
+    <p style="font-size:0.75rem;color:var(--text-muted);margin:0 0 8px;text-align:center">Plik CSV/TSV/TXT: Imi&#281; &#183; Nazwisko &#183; J/S (Junior/Senior) &#183; Dru&#380;yna ligowa &#183; Dru&#380;yna narodowa &#183; Rozgrywki. Import tylko dopisuje i zmienia przypisania.</p>
     <div class="btnrow">
       <button class="btn" data-onclick="UI.baseLoadStarter()">Pobierz baz&#281; z GitHuba</button>
       <button class="btn" data-onclick="UI.pickBaseImport()">Importuj z arkusza</button>
@@ -94,6 +94,18 @@
     <div class="divider"></div>
     <button class="btn danger" data-onclick="UI.baseClear()">Wyczy&#347;&#263; baz&#281; zawodnik&#243;w</button>
     <input type="file" id="bdFile" accept=".csv,.tsv,.txt,text/csv,text/plain,text/tab-separated-values" style="display:none" data-onchange="UI.baseImport(this)">
+  </div>
+
+  <div class="card">
+    <h3>LEGENDA SKRÓTÓW</h3>
+    <div class="legend" style="font-size:0.8rem;line-height:1.55;color:var(--text-muted)">
+      <div><b>J / S</b> — Junior / Senior</div>
+      <div><b>ZZ</b> — zastępstwo zawodnika (miejsce zawodnika zastępowanego w składzie ligowym)</div>
+      <div><b>RZ</b> — rezerwa zwykła</div>
+      <div><b>RT</b> — rezerwa taktyczna (drużyna przegrywa co najmniej 6 punktami)</div>
+      <div><b>R</b> — rezerwa w zawodach par i w czwórmeczu: zastępuje dowolnego zawodnika z drużyny</div>
+      <div><b>W</b> — wykluczenie, <b>D</b> — defekt, <b>T</b> — taśma, <b>U</b> — upadek</div>
+    </div>
   </div>
 
   <div class="card">
@@ -108,14 +120,14 @@
   <div class="card menu-grid">
     <h3>INDYWIDUALNE</h3>
     <button class="btn hint" data-onclick="UI.newComp(23)"><span>Indywidualne &#8212; 23 wy&#347;cigi</span><small>np. SGP</small></button>
-    <button class="btn hint" data-onclick="UI.newComp(22)"><span>Indywidualne &#8212; 22 wy&#347;cigi</span><small>np. SEC</small></button>
+    <button class="btn hint" data-onclick="UI.newComp(22)"><span>Indywidualne &#8212; 22 wy&#347;cigi</span><small>np. SEC, IMP</small></button>
     <button class="btn hint" data-onclick="UI.newComp(20)"><span>Indywidualne &#8212; 20 wy&#347;cig&#243;w</span><small>np. MIMP</small></button>
   </div>
   <div class="card menu-grid">
     <h3>DRUŻYNOWE</h3>
-    <button class="btn hint" data-onclick="UI.startLeague()"><span>Zawody ligowe</span><small>mecz drużynowy, 15 wyścigów</small></button>
-    <button class="btn hint" data-onclick="UI.startPairs(7)"><span>Pary &#8212; 7 drużyn</span><small>np. SoN</small></button>
-    <button class="btn hint" data-onclick="UI.startPairs(8)"><span>Pary &#8212; 8 drużyn</span><small>np. SoN2</small></button>
+    <button class="btn hint" data-onclick="UI.startLeague()"><span>Mecz ligowy</span><small>mecz drużynowy, 15 wyścigów</small></button>
+    <button class="btn hint" data-onclick="UI.startPairs(7)"><span>Zawody par &#8212; 7 drużyn</span><small>np. SoN</small></button>
+    <button class="btn hint" data-onclick="UI.startPairs(8)"><span>Zawody par &#8212; 8 drużyn</span><small>np. SoN2</small></button>
     <button class="btn hint" data-onclick="UI.startQuad()"><span>Czwórmecz</span><small>np. SWC</small></button>
   </div>
 </section>
@@ -128,13 +140,13 @@
     <div id="lineupList"></div>
   </div>
   <div class="card" style="padding:10px">
-    <p style="font-size:0.75rem;color:var(--text-muted);text-align:center;margin:0 0 8px;font-weight:700;letter-spacing:0.5px">DECYDUJ&#260; BEZPO&#346;REDNIE POJEDYNKI</p>
+    <p style="font-size:0.75rem;color:var(--text-muted);text-align:center;margin:0 0 8px;font-weight:700;letter-spacing:0.5px">BEZPO&#346;REDNIE POJEDYNKI PRZY REMISIE</p>
     <div style="display:flex;align-items:center;justify-content:center;gap:12px">
       <span style="font-size:0.8rem;font-weight:800;color:var(--text-muted)">NIE</span>
-      <div class="switch" id="h2hSwitch" role="switch" tabindex="0" aria-checked="false" aria-label="Decyduj&#261; bezpo&#347;rednie pojedynki" data-onclick="UI.toggleH2H()"><div class="knob"></div></div>
+      <div class="switch" id="h2hSwitch" role="switch" tabindex="0" aria-checked="false" aria-label="Bezpo&#347;rednie pojedynki przy remisie" data-onclick="UI.toggleH2H()"><div class="knob"></div></div>
       <span style="font-size:0.8rem;font-weight:800;color:var(--text-muted)">TAK</span>
     </div>
-    <p style="font-size:0.7rem;color:var(--text-muted);text-align:center;margin:8px 0 0">Gdy w&#322;&#261;czona, idealne remisy s&#261; rozstrzygane wynikami bezpo&#347;rednich pojedynk&#243;w mi&#281;dzy zremisowanymi zawodnikami.</p>
+    <p style="font-size:0.7rem;color:var(--text-muted);text-align:center;margin:8px 0 0">Gdy opcja jest włączona, idealne remisy są rozstrzygane wynikami bezpośrednich pojedynków pomiędzy remisującymi zawodnikami.</p>
   </div>
   <div class="ctabar"><button class="btn primary" data-onclick="UI.launch()">Uruchom zawody</button></div>
 </section>
@@ -202,7 +214,7 @@
 
 <!-- ZAWODY PAR — konfiguracja i kolejność losowania -->
 <section id="pmSetup" class="screen">
-  <div class="topbar"><button class="iconbtn" title="Wróć" data-onclick="UI.cancelPairs()"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button><h2 class="grow" id="pmSetupTitle">PARY</h2></div>
+  <div class="topbar"><button class="iconbtn" title="Wróć" data-onclick="UI.cancelPairs()"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button><h2 class="grow" id="pmSetupTitle">ZAWODY PAR</h2></div>
   <div class="card" style="padding:8px"><div id="pmSetupBody"></div></div>
   <div class="ctabar"><button class="btn primary" data-onclick="UI.pmSetupNext()">Dalej</button></div>
 </section>
