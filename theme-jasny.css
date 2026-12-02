@@ -69,9 +69,10 @@ html[data-theme="light"] .switch.on { background: #d97706; border-color: #b45309
 /* Biały znacznik kasku na jasnym tle potrzebuje obrysu. */
 html[data-theme="light"] .mC { box-shadow: inset 0 0 0 1px rgba(30,41,59,0.35); }
 html[data-theme="light"] .qd-dot { border-color: rgba(30,41,59,0.55); }
-/* Napis i separator na ekranie głównym mają kolory wpisane w index.html — !important przebija style inline. */
-html[data-theme="light"] .home-title { background: linear-gradient(180deg,#111827 0%,#1f2937 55%,#374151 100%) !important; -webkit-background-clip: text !important; background-clip: text !important; text-shadow: none !important; }
-html[data-theme="light"] .home-sep { background: linear-gradient(180deg,transparent,rgba(71,85,105,0.55) 20%,rgba(71,85,105,0.55) 80%,transparent) !important; }
+/* Baner na ekranie głównym */
+html[data-theme="light"] .hb { border-color: rgba(180,83,9,0.28); background: linear-gradient(120deg, rgba(245,158,11,0.22), rgba(245,158,11,0.06) 55%, rgba(255,255,255,0.4)); }
+html[data-theme="light"] .hb-t { color: #1f2937; text-shadow: none; }
+html[data-theme="light"] .hb-t .hb-p { color: #b45309; }
 html[data-theme="light"] .chk-strip { background: repeating-conic-gradient(#ffffff 0 25%, #1f2937 0 50%) 0 0 / 14px 14px; opacity: 0.6; }
 /* Karty zawodników w biegu: ciemna półprzezroczysta warstwa z motywu ciemnego robiła na jasnym tle szare plamy. */
 html[data-theme="light"] .rcard { background: rgba(255,255,255,0.78); }

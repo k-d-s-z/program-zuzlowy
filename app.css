@@ -651,3 +651,9 @@ body {
 .pref-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 700; letter-spacing: 0.3px; }
 .pref-btns { display: flex; gap: 8px; }
 .pref-btns .btn { flex: 1; margin: 0; }
+
+/* Baner na ekranie głównym */
+.hb { position: relative; display: flex; align-items: center; justify-content: center; gap: 14px; margin: 6px 0 2px; padding: 14px 10px; overflow: hidden; border-radius: 16px; border: 1px solid rgba(245,158,11,0.25); background: linear-gradient(120deg, rgba(245,158,11,0.20), rgba(245,158,11,0.04) 55%, transparent); }
+.hb-img { position: relative; flex: 0 0 auto; }
+.hb-t { position: relative; display: flex; flex-direction: column; justify-content: center; font-size: clamp(1.45rem, 9.4vw, 2.6rem); font-weight: 900; font-style: italic; letter-spacing: 0.5px; line-height: 1; text-transform: uppercase; color: #f8fafc; text-shadow: 0 2px 0 rgba(0,0,0,0.5); }
+.hb-t .hb-p { color: #f59e0b; }
